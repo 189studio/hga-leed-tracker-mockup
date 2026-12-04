@@ -5,21 +5,21 @@ window.CX_FILES = [
   "name": "LEED Tracker Build Spec",
   "ext": "docx",
   "web": false,
-  "size": "51 KB"
+  "size": "44 KB"
  },
  {
   "href": "files/LEED-Task-Library-v4-and-v5.xlsx",
   "name": "LEED Task Library v4 and v5",
   "ext": "xlsx",
   "web": false,
-  "size": "90 KB"
+  "size": "93 KB"
  },
  {
   "href": "files/LEED-Tracker-Feature-Checklist.xlsx",
   "name": "LEED Tracker Feature Checklist",
   "ext": "xlsx",
   "web": false,
-  "size": "9 KB"
+  "size": "10 KB"
  },
  {
   "href": "files/LEED-Tracker-Linked-Resources-templates-calculators-images.xlsx",
