@@ -422,7 +422,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
 
   const PHASES = [
     {n: 1, name: "Track the work (MVP)", where: "Its own agent in Iris, called \"LEED Documentation Tracker\".", line: "Its own agent in Iris. Task lists for v4 and v5, reminders, review queue, Monday summary."},
-    {n: 2, name: "Connect it", where: "Nested under IT's LEED Agent, which passes tracking questions to the tracker.", line: "Nested under IT's LEED Agent. Adds Data Warehouse prefill, meeting reminders with drafted agendas, Miro export."},
+    {n: 2, name: "Connect it", where: "Nested under the Sustainability team's LEED Agent, which passes tracking questions to the tracker.", line: "Nested under the Sustainability team's LEED Agent. Adds Data Warehouse prefill, meeting reminders with drafted agendas, Miro export."},
     {n: 3, name: "Later, to be decided", where: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate.", line: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate."}
   ];
   function phaseStrip() {
@@ -465,7 +465,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       ["Pull plan", "A grid of tasks by milestone and discipline."],
       ["Submittal", "The documents sent in for certification: through LEED Online (v4) or Arc (v5), reviewed by GBCI, the certifying body."],
       ["CxA", "Commissioning agent: an independent firm that checks building systems work as designed."],
-      ["Iris / LEED Agent", "Iris is HGA's AI chat tool. The LEED Agent is an existing Iris agent built by HGA IT."]
+      ["Iris / LEED Agent", "Iris is HGA's AI chat tool. The LEED Agent is an existing Iris agent run by HGA's Sustainability team."]
     ];
     const sum = "cursor:pointer;font-size:17px;font-weight:600;color:var(--deep);margin-top:22px";
     return `
@@ -688,7 +688,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
         <div class="card"><h3>Where the tracker sits in Iris</h3>
           <div class="stack">
             <div class="box">Holistic Design Guide Agent? ${ph(3)}<small>to be decided: maybe here too, or the tracker stays separate</small></div><div class="arr">↓</div>
-            <div class="box">IT's LEED Agent ${ph(2)}<small>passes tracking questions down</small></div><div class="arr">↓</div>
+            <div class="box">Sustainability team's LEED Agent ${ph(2)}<small>passes tracking questions down</small></div><div class="arr">↓</div>
             <div class="box me">LEED Documentation Tracker<small>its own Iris agent in Phase 1 · same tracker in every phase</small></div><div class="arr">↓</div>
             <div class="two"><div class="box">Dashboard</div><div class="box">Reminder emails (Outlook)</div><div class="box">No-login checklist links</div></div>
           </div></div>
