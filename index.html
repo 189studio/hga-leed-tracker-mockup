@@ -327,12 +327,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172327">
+<link rel="stylesheet" href="collab.css?v=202612172333">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172327"></script>
-<script src="files.js?v=202612172327"></script>
-<script src="collab.js?v=202612172327"></script>
-<script src="edit.js?v=202612172327"></script>
+<script src="config.js?v=202612172333"></script>
+<script src="files.js?v=202612172333"></script>
+<script src="collab.js?v=202612172333"></script>
+<script src="edit.js?v=202612172333"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -442,7 +442,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     document.getElementById("site").innerHTML = `
       <header class="site"><div class="in">
         <div class="site-title"><small>HGA · MVP for IT to build</small><b>${title}</b></div>
-        <nav class="site-tabs" aria-label="Sections">${PAGES.map(([id, l, n]) => `<button data-page="${id}"><span class="num">${n}</span>${l}</button>`).join("")}${window.Collab ? `<span class="gap"></span><button data-page="files">Meeting files</button>` : ""}</nav>
+        <nav class="site-tabs" aria-label="Sections">${PAGES.map(([id, l, n]) => `<button data-page="${id}"><span class="num">${n}</span>${l}</button>`).join("")}${window.Collab ? `<span class="gap"></span><button data-page="files">Draft files</button>` : ""}</nav>
       </div></header>
       <div id="main" class="page"></div>`;
   }
@@ -485,7 +485,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     if (S.page === "about") m.innerHTML = how();
     else if (S.page === "iris") { m.innerHTML = iris(); renderChat(); }
     else if (S.page === "outcomes" && window.Collab) m.innerHTML = Collab.outcomesView(INTRO);
-    else if (S.page === "files" && window.Collab) m.innerHTML = Collab.filesView();
+    else if (S.page === "files" && window.Collab) m.innerHTML = Collab.filesView("Draft files", "These are in-progress draft documents that will be needed for the development of this tool.");
     else {
       if (!document.getElementById("tool")) m.innerHTML = dashboard();
       renderNav();

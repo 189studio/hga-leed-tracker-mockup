@@ -230,10 +230,10 @@
   }
 
   // ---------- Meeting files tab ----------
-  function filesView() {
+  function filesView(title, lede) {
     const files = window.CX_FILES || [];
-    return `<div class="cx-out"><h2>Meeting files</h2>
-      <p class="cx-lead">The documents that go with this mockup. Word and Excel files download; pages marked “opens in browser” open in a new tab.</p>
+    return `<div class="cx-out"><h2>${title || "Meeting files"}</h2>
+      <p class="cx-lead">${lede || "The documents that go with this mockup. Word and Excel files download; pages marked “opens in browser” open in a new tab."}</p>
       <div class="cx-files">${files.map(f => `<a class="cx-file" href="${f.href}" ${f.web ? 'target="_blank" rel="noopener"' : "download"}>
         <span class="cx-ext cx-${f.ext}">${f.ext.toUpperCase()}</span>
         <span class="cx-fname">${f.name}<small>${f.web ? "Opens in browser" : "Download"} · ${f.size}</small></span></a>`).join("")}</div></div>`;
