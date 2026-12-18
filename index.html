@@ -301,12 +301,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172306">
+<link rel="stylesheet" href="collab.css?v=202612172310">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172306"></script>
-<script src="files.js?v=202612172306"></script>
-<script src="collab.js?v=202612172306"></script>
-<script src="edit.js?v=202612172306"></script>
+<script src="config.js?v=202612172310"></script>
+<script src="files.js?v=202612172310"></script>
+<script src="collab.js?v=202612172310"></script>
+<script src="edit.js?v=202612172310"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -479,7 +479,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
 
   const PHASES = [
     {n: 0.5, name: "See what Iris can do", where: "", line: "See how much we can build on Iris on our own, before building anything custom."},
-    {n: 1, name: "Track the work (MVP)", where: "Its own agent in Iris, called \"LEED Documentation Tracker\".", line: "A dashboard and a subagent in Iris. Task lists for v4 and v5, reminders, review queue. Link the templates and guides that already exist for people to reference. Dashboard has owners report exports and LEED admin exports."},
+    {n: 1, name: "Track the work (MVP)", where: "Its own agent in Iris, called \"LEED Documentation Tracker\".", line: "A dashboard and an agent in Iris. Task lists for v4 and v5, reminders. Link the templates and guides that already exist for people to reference. Dashboard has owners report exports and LEED admin exports."},
     {n: 2, name: "Expand It", where: "Nested under the Sustainability team's LEED Agent, which passes tracking questions to the tracker.", line: "Create / add templates and guides we don't have yet. Nested under the Sustainability team's LEED Agent. Meeting reminders with drafted agendas. File sharing of LEED documentation."},
     {n: 3, name: "Later, to be decided", where: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate.", line: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate. Adds Data Warehouse prefill. Miro pull plan export. AI agent reviews files, documents for credits."}
   ];
@@ -504,7 +504,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       "The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.",
       "The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once. If an admin updates a phase deadline, the due dates are automatically updated.",
       "Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.",
-      "Anyone at HGA can ask the tracker agent in Iris who's behind, what's due at the next milestone or what's waiting for review, and have it draft extra nudges for the LEED admin to approve.",
+      "Anyone at HGA can ask the tracker agent in Iris who's behind or what's due at the next milestone, and have it draft extra nudges for the LEED admin to approve.",
       "The person marks the task Done, In Progress, or Not Started.",
       "The dashboard and progress is automatically updated based on responses.",
       "Every Monday the LEED admin gets an email summary."
