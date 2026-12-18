@@ -51,7 +51,7 @@
     const out = [];
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT, { acceptNode: e =>
       e.matches(SKIP) || e.dataset.cxOrig ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    while (w.nextNode()) if (textBearing(w.currentNode)) out.push(w.currentNode);
+    while (w.nextNode()) if (textBearing(w.currentNode) || w.currentNode.matches("ol, ul")) out.push(w.currentNode);
     return out;
   }
 
@@ -111,6 +111,9 @@
     const done = e.closest("[data-cx-orig]"); if (done) return done;
     if (!textBearing(e)) return null;
     while (e.parentElement && INLINE.test(e.tagName) && textBearing(e.parentElement) && !e.parentElement.closest(SKIP)) e = e.parentElement;
+    // a list item: edit the whole list, so Enter can add an item
+    const li = e.closest("li"), list = li && li.parentElement;
+    if (list && list.matches("ol, ul") && !list.closest(SKIP) && !li.querySelector("button, a, select, input")) return list.closest("[data-cx-orig]") || list;
     return e;
   }
   function begin(e) {
@@ -122,7 +125,7 @@
     e.querySelectorAll("mark.cx-mark").forEach(m => m.replaceWith(...m.childNodes));
     e.classList.remove("cx-hover"); e.classList.add("cx-active");
     e.contentEditable = "true"; active = e; e.focus();
-    say("Editing this text. Enter saves, Esc cancels, Shift+Enter adds a line break.");
+    say(e.matches("ol, ul") ? "Editing a list. Enter adds an item; click outside to save; Esc cancels." : "Editing this text. Enter saves, Esc cancels, Shift+Enter adds a line break.");
   }
   async function finish(keep) {
     const e = active; if (!e) return; active = null;
@@ -144,7 +147,9 @@
   document.addEventListener("keydown", ev => {
     if (!active || !active.contains(ev.target)) return;
     ev.stopImmediatePropagation();
-    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); active.blur(); }
+    const isList = active.matches("ol, ul");
+    if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); active.blur(); }
+    else if (ev.key === "Enter" && !ev.shiftKey && !isList) { ev.preventDefault(); active.blur(); }
     else if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
   }, true);
   document.addEventListener("focusout", ev => { if (active && ev.target === active) finish(true); }, true);
@@ -196,7 +201,7 @@
       }); }
     p.textContent = editing ? "Done editing" : "Edit text";
     p.classList.toggle("on", editing);
-    p.title = editing ? "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label." : "Turn on text editing";
+    p.title = editing ? "Click any text to change it. Enter saves, Shift+Enter adds a line, Esc cancels. In a list, Enter adds an item and clicking outside saves. Double-click a button or tab to change its label." : "Turn on text editing";
   }
   function renderPanel() {
     let d = document.querySelector(".cx-epanel");

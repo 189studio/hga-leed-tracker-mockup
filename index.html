@@ -289,7 +289,8 @@
   .frame .irisapp { border-radius: 0; height: calc(100vh - 300px); min-height: 480px; }
   .annot { background: #FFF8DC; border: 1px dashed #E0C060; color: #5A4300; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .annot .vswitch { background: #fff; }
-  .gos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 4px 0 26px; }
+  .gos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0 26px; }
+  @media (max-width: 900px) { .gos { grid-auto-flow: row; } }
   .go { display: block; text-align: left; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 16px; }
   .go:hover { border-color: var(--blue); box-shadow: 0 0 0 3px var(--sky); }
   .go b { display: block; color: var(--deep); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
@@ -300,12 +301,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172241">
+<link rel="stylesheet" href="collab.css?v=202612172246">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172241"></script>
-<script src="files.js?v=202612172241"></script>
-<script src="collab.js?v=202612172241"></script>
-<script src="edit.js?v=202612172241"></script>
+<script src="config.js?v=202612172246"></script>
+<script src="files.js?v=202612172246"></script>
+<script src="collab.js?v=202612172246"></script>
+<script src="edit.js?v=202612172246"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -502,12 +503,13 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       ["People decide", "One click each", "var(--green-d)", ["Approve setup and the reminder plan", "Confirm or send back work", "Approve what the agent writes", "Set meetings in Outlook (Phase 2)"]]
     ];
     const steps = [
-      ["The LEED admin sets up the project: LEED version, scorecard, team list.", "Tells the tracker which tasks apply and who does them."],
+      ["The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.", "Tells the tracker which tasks apply and who does them."],
       ["The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once.", "No hand-built lists; reminders then run on their own."],
       ["Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.", "Replaces chasing people by hand."],
+      ["Anyone at HGA can ask the tracker agent in Iris who's behind, what's due at the next milestone or what's waiting for review, and have it draft extra nudges for the LEED admin to approve.", "Same answers as the dashboard, without opening it."],
       ["The person marks the task Done with a file link.", "The tracker knows it's ready to check."],
-      ["The LEED admin checks the file and confirms it or sends it back. In Phase 3 the AI agent checks it first.", "Gaps are caught early; a person decides."],
-      ["Every Monday the LEED admin gets a summary.", "One view of what's late."],
+      ["The LEED admin checks the file and confirms it or sends it back.", "Gaps are caught early; a person decides."],
+      ["Every Monday the LEED admin gets an email summary.", "One view of what's late."],
       ["At the end, confirmed files are listed by credit for the LEED admin to submit.", "Nothing left to gather."]
     ];
     const terms = [
@@ -545,7 +547,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <div class="grid g3">${split.map(([h, sub, col, items]) => `<div class="card" style="border-top:4px solid ${col}"><h3 style="margin-bottom:2px">${h}</h3><div class="muted" style="margin-bottom:8px">${sub}</div><ul style="margin:0;padding-left:18px;font-size:14px">${items.map(i => `<li style="margin:4px 0">${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
       <h3 style="margin-top:22px">Who uses it</h3>
       <div class="card" style="padding:0 16px"><table><tbody>${roles.map(([r, d]) => `<tr><td style="width:30%"><b>${r}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
-      <details style="margin-top:22px"><summary style="${sum}">Dashboard, Iris or both</summary>
+      <details open style="margin-top:22px"><summary style="${sum}">Dashboard, Iris or both</summary>
       <p class="muted">Every action works from the dashboard alone, Iris alone, or both. A change in one shows in the other.</p>
       <div class="card" style="padding:0"><table><thead><tr><th>To...</th><th>In the dashboard</th><th>In Iris</th></tr></thead><tbody>
         ${[["See where the project stands","Overview","“Are we on track for 100% DD?”"],["See what someone owes","My tasks / Pull plan","“What does Plumbing owe us?”"],["Review submitted work","Review queue","“What's waiting for my review?”"],["Follow up","Reminders","“Who hasn't responded?”"],["Set up a project","Setup","Drop the scorecard and team list into the chat"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
