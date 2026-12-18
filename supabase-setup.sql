@@ -73,3 +73,11 @@ create policy "editors change edits" on public.text_edits for update to authenti
 create policy "editors remove edits" on public.text_edits for delete to authenticated using (exists (select 1 from public.editors e where e.user_id = (select auth.uid())));
 
 alter publication supabase_realtime add table public.text_edits;
+
+-- ---------- Open mode: anyone with the link can edit text (turned on 2026-12-17) ----------
+-- To go back to editors-only: drop these three policies, revoke insert, update, delete on public.text_edits from anon,
+-- and set OPEN = false in edit.js.
+grant insert, update, delete on public.text_edits to anon;
+create policy "open mode add edits"    on public.text_edits for insert to anon, authenticated with check (true);
+create policy "open mode change edits" on public.text_edits for update to anon, authenticated using (true) with check (true);
+create policy "open mode remove edits" on public.text_edits for delete to anon, authenticated using (true);

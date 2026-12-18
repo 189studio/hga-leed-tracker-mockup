@@ -6,6 +6,9 @@
   const C = window.Collab;
   if (!C || !C.db) return;
   const db = C.db, PAGE = C.page;
+  // OPEN = anyone with an ?edit link can edit, no sign-in (the database allows it too; see supabase-setup.sql).
+  // Set to false, and drop the "open mode" policies, to go back to editors-only.
+  const OPEN = true;
 
   // Never edit our own controls, form fields or drawings.
   const SKIP = "script, style, textarea, input, select, option, svg, .cx-btn, .cx-selbtn, .cx-drawer, .cx-all, .cx-epill, .cx-epanel, .cx-file, .toast";
@@ -193,7 +196,7 @@
     head.appendChild(x); d.appendChild(head);
     const body = el("div", "cx-ebody"); d.appendChild(body);
 
-    if (!session) {
+    if (!session && !OPEN) {
       body.appendChild(el("p", null, "Sign in to edit the text on this page. We email you a sign-in link; no password."));
       const f = el("form", "cx-form");
       f.innerHTML = `<label>Your email<input name="e" type="email" required autocomplete="email"></label>
@@ -230,7 +233,7 @@
       const u = el("button", null, "Restore original"); u.type = "button"; u.onclick = () => restore(r.key); row.appendChild(u);
       item.appendChild(row); body.appendChild(item);
     });
-    body.appendChild(signOut());
+    if (session) body.appendChild(signOut());
   }
   function signOut() {
     const b = el("button", "cx-elink", "Sign out"); b.type = "button";
@@ -238,8 +241,8 @@
     return b;
   }
   async function checkEditor() {
-    isEditor = false;
-    if (session) {
+    isEditor = OPEN;
+    if (!OPEN && session) {
       const { data } = await db.from("editors").select("user_id").eq("user_id", session.user.id).maybeSingle();
       isEditor = !!data;
     }
@@ -258,6 +261,6 @@
       if (p.new && p.new.page === PAGE) upsertLocal(p.new);
     })
     .subscribe();
-  const startUp = () => { watch(); apply(); load(); renderPill(); };
+  const startUp = () => { watch(); apply(); load(); if (OPEN) checkEditor(); else renderPill(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startUp); else startUp();
 })();
