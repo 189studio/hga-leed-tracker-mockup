@@ -301,12 +301,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172310">
+<link rel="stylesheet" href="collab.css?v=202612172318">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172310"></script>
-<script src="files.js?v=202612172310"></script>
-<script src="collab.js?v=202612172310"></script>
-<script src="edit.js?v=202612172310"></script>
+<script src="config.js?v=202612172318"></script>
+<script src="files.js?v=202612172318"></script>
+<script src="collab.js?v=202612172318"></script>
+<script src="edit.js?v=202612172318"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -454,7 +454,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     document.querySelectorAll(".site-tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.page === S.page));
     const m = document.getElementById("main");
     m.classList.toggle("doc", S.page === "about");
-    if (S.page === "about") m.innerHTML = how() + about();
+    if (S.page === "about") m.innerHTML = how();
     else if (S.page === "iris") { m.innerHTML = iris(); renderChat(); }
     else if (S.page === "outcomes" && window.Collab) m.innerHTML = Collab.outcomesView(INTRO);
     else if (S.page === "files" && window.Collab) m.innerHTML = Collab.filesView();
@@ -549,7 +549,9 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <div class="card" style="padding:0"><table><thead><tr><th>To...</th><th>In the dashboard</th><th>In Iris</th></tr></thead><tbody>
         ${[["See where the project stands","Overview","“Are we on track for 100% DD?”"],["See what someone owes","My tasks / Pull plan","“What does Plumbing owe us?”"],["Follow up","Reminders","“Who hasn't responded?”"],["Set up a project","Setup","Drop the scorecard and team list into the chat"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
       </tbody></table></div></details>
-      <details style="margin-top:14px"><summary style="${sum}">Terms used in this mockup</summary>
+      ${whereSits()}
+      ${rules()}
+      <details style="margin-top:22px"><summary style="${sum}">Terms used in this mockup</summary>
       <div class="card" style="padding:0 16px;margin-top:10px"><table><tbody>${terms.map(([t, d]) => `<tr><td style="width:22%"><b>${t}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></details>`;
   }
 
@@ -745,32 +747,26 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       </div>`;
   }
 
-  function about() {
+  function whereSits() {
     return `
-      <h3 style="margin-top:26px">About the mockups</h3>
-      <div class="grid g2">
-        <div class="card"><h3>Where the tracker sits in Iris</h3>
-          <div class="stack">
-            <div class="box">Holistic Design Guide Agent? ${ph(3)}<small>to be decided: maybe here too, or the tracker stays separate</small></div><div class="arr">↓</div>
-            <div class="box">Sustainability team's LEED Agent ${ph(2)}<small>passes tracking questions down</small></div><div class="arr">↓</div>
-            <div class="box me">LEED Documentation Tracker<small>its own Iris agent in Phase 1 · same tracker in every phase</small></div><div class="arr">↓</div>
-            <div class="two"><div class="box">Dashboard</div><div class="box">Reminder emails (Outlook)</div><div class="box">No-login checklist links</div></div>
-          </div></div>
-        <div class="card"><h3>Real and simulated</h3>
-          <ul>
-            <li><b>Simulated:</b> nothing is saved or sent, uploads are not read, and the Iris chat is scripted.</li>
-            <li><b>Sample data:</b> the project, people and companies are made up; statuses and dates are generated.</li>
-            <li><b>Real:</b> the LEED v4 and v5 task lists (tasks, milestones, disciplines, steps). Still a draft until HGA Sustainability signs it off.</li>
-          </ul>
-          <h3 style="margin-top:14px">Rules the tool follows</h3>
-          <ul>
-            <li>Every task has a credit, a discipline, a milestone and steps.</li>
-            <li>The dashboard and Iris use the same project record. Every action works from either one, or both.</li>
-            <li>The LEED tracker and the Project Kick-off are separate tools and are not connected.</li>
-            <li>A person approves anything the agent writes from scratch, and approves owner or date changes.</li>
-            <li>Every send and change is logged with who did it.</li>
-          </ul></div>
-      </div>`;
+      <h3 style="margin-top:22px">Where the tracker sits in Iris</h3>
+      <div class="card"><div class="stack">
+        <div class="box">Holistic Design Guide Agent? ${ph(3)}<small>to be decided: maybe here too, or the tracker stays separate</small></div><div class="arr">↓</div>
+        <div class="box">Sustainability team's LEED Agent ${ph(2)}<small>passes tracking questions down</small></div><div class="arr">↓</div>
+        <div class="box me">LEED Documentation Tracker<small>its own Iris agent in Phase 1 · same tracker in every phase</small></div><div class="arr">↓</div>
+        <div class="two"><div class="box">Dashboard</div><div class="box">Reminder emails (Outlook)</div><div class="box">No-login checklist links</div></div>
+      </div></div>`;
+  }
+  function rules() {
+    return `
+      <h3 style="margin-top:22px">Rules the tool follows</h3>
+      <div class="card"><ul style="margin:0;padding-left:20px">
+        <li>Every task has a credit, a discipline, a milestone and steps.</li>
+        <li>The dashboard and Iris use the same project record. Every action works from either one, or both.</li>
+        <li>The LEED tracker and the Project Kick-off are separate tools and are not connected.</li>
+        <li>A person approves anything the agent writes from scratch, and approves owner or date changes.</li>
+        <li>Every send and change is logged with who did it.</li>
+      </ul></div>`;
   }
 
   // ---------- Task drawer ----------
