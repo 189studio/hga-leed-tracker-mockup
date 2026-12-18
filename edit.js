@@ -95,7 +95,7 @@
     const row = { page: PAGE, key, scope: scopeOf(e), original, html, updated_at: new Date().toISOString() };
     const { error } = await db.from("text_edits").upsert(row, { onConflict: "page,key" });
     if (error) { say(error.code === "42501" ? "Not saved: this account isn't allowed to edit, or you were signed out. Sign in again." : "Not saved: " + error.message); return false; }
-    originals[key] = original; upsertLocal(row); say("Saved. Everyone with the link sees this change."); return true;
+    originals[key] = original; upsertLocal(row); say("Saved. Everyone with the link sees it."); return true;
   }
   async function restore(key) {
     const { error } = await db.from("text_edits").delete().eq("page", PAGE).eq("key", key);
@@ -121,7 +121,7 @@
     e.querySelectorAll("mark.cx-mark").forEach(m => m.replaceWith(...m.childNodes));
     e.classList.remove("cx-hover"); e.classList.add("cx-active");
     e.contentEditable = "true"; active = e; e.focus();
-    say("Editing. Enter saves, Esc cancels. Shift+Enter adds a line break.");
+    say("Editing this text. Enter saves, Esc cancels, Shift+Enter adds a line break.");
   }
   async function finish(keep) {
     const e = active; if (!e) return; active = null;
@@ -151,6 +151,13 @@
     if (!active || !active.contains(ev.target)) return;
     ev.preventDefault(); document.execCommand("insertText", false, (ev.clipboardData || window.clipboardData).getData("text/plain"));
   }, true);
+  const CLICKY = "button, a, select, summary, label, [data-view], [data-page], [data-task], [data-act], [data-doc], [data-ver], [data-phase], [data-ask]";
+  document.addEventListener("click", ev => {
+    if (!editing || (active && active.contains(ev.target))) return;
+    if (ev.target.closest(".cx-epill, .cx-estatus")) return;
+    const e = pick(ev.target); if (!e || e.closest(CLICKY)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); begin(e);
+  }, true);
   document.addEventListener("dblclick", ev => {
     if (!editing || active) return;
     const e = pick(ev.target); if (!e) return;
@@ -164,7 +171,12 @@
   });
 
   // ---------- sign in, mode switch, list of changes ----------
-  function say(t) { note = t; const n = document.querySelector(".cx-enote"); if (n) n.textContent = t; }
+  let sayTimer;
+  function say(t) {
+    note = t; const n = document.querySelector(".cx-enote"); if (n) n.textContent = t;
+    const st = document.querySelector(".cx-estatus");
+    if (st) { st.textContent = t || "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label."; clearTimeout(sayTimer); if (/^Saved|restored/.test(t)) sayTimer = setTimeout(() => say(""), 2500); }
+  }
   function setEditing(on) {
     editing = on && isEditor; C.quiet = editing;
     document.body.classList.toggle("cx-editing", editing);
@@ -178,15 +190,21 @@
     if (!show) { if (p) p.remove(); return; }
     if (!p) { p = el("button", "cx-epill"); p.type = "button"; document.body.appendChild(p);
       p.addEventListener("click", () => {
+        if (OPEN) { setEditing(!editing); return; }
         if (editing) { panelOpen = false; setEditing(false); return; }
         panelOpen = true; if (isEditor) setEditing(true); else renderPanel();
       }); }
     p.textContent = editing ? "Done editing" : "Edit text";
     p.classList.toggle("on", editing);
+    let st = document.querySelector(".cx-estatus");
+    if (OPEN && editing) {
+      if (!st) { st = el("div", "cx-estatus"); st.setAttribute("role", "status"); document.body.appendChild(st); }
+      st.textContent = note || "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label.";
+    } else if (st) st.remove();
   }
   function renderPanel() {
     let d = document.querySelector(".cx-epanel");
-    if (!panelOpen) { if (d) d.remove(); return; }
+    if (!panelOpen || OPEN) { if (d) d.remove(); return; }
     if (!d) { d = el("aside", "cx-epanel"); d.setAttribute("aria-label", "Edit text"); document.body.appendChild(d); }
     d.innerHTML = "";
     const head = el("div", "cx-ehead");
