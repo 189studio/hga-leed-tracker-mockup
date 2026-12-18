@@ -301,12 +301,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172246">
+<link rel="stylesheet" href="collab.css?v=202612172306">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172246"></script>
-<script src="files.js?v=202612172246"></script>
-<script src="collab.js?v=202612172246"></script>
-<script src="edit.js?v=202612172246"></script>
+<script src="config.js?v=202612172306"></script>
+<script src="files.js?v=202612172306"></script>
+<script src="collab.js?v=202612172306"></script>
+<script src="edit.js?v=202612172306"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -341,8 +341,8 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     "Acoustics": {name:"Nina Shah", co:"HGA"},
     "LEED admin": {name:"Maggie (Sustainability)", co:"HGA"}
   };
-  const STATUS = {todo:"Not started", progress:"In progress", review:"Waiting for review", revise:"Sent back", done:"Confirmed"};
-  const SCOL = {todo:"var(--s-todo)", progress:"var(--s-progress)", review:"var(--s-review)", revise:"var(--s-revise)", done:"var(--s-done)"};
+  const STATUS = {todo:"Not started", progress:"In progress", done:"Done"};
+  const SCOL = {todo:"var(--s-todo)", progress:"var(--s-progress)", done:"var(--s-done)"};
 
   const MEETINGS = [
     {id:"m1", name:"LEED kickoff workshop", ms:"50% SD", owner:"LEED admin", who:["Owner","Architecture","Mechanical","Civil","Landscape","Energy modeler","CxA"], phase:2, agendaBase:["Project goals and target scorecard","Confirm who owns every credit","Milestone dates and how reminders work","Start the Owner's Project Requirements (the owner's goals for building systems)"]},
@@ -369,7 +369,8 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       } else if (d <= 45) {
         if (h < .15) status = "done"; else if (h < .32) status = "review"; else if (h < .62) status = "progress"; else status = "todo";
       } else { status = h < .08 ? "progress" : "todo"; }
-      const late = d < 0 && !["done","review"].includes(status);
+      status = status === "review" ? "done" : status === "revise" ? "progress" : status;
+      const late = d < 0 && status !== "done";
       if (late) { reminders = 1 + Math.floor(hash(r.id + "r") * 3); responded = hash(r.id + "x") < .35; }
       else if (d >= 0 && d <= 7 && status === "todo") { reminders = 1; responded = hash(r.id + "y") < .5; }
       const person = PEOPLE[r.disc] || {name: r.disc, co: ""};
@@ -402,9 +403,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     {id:"mine", label:"My tasks"},
     {id:"credits", label:"Credits"},
     {grp:"Follow up"},
-    {id:"review", label:"Review queue", count: () => tasks().filter(t => t.status === "review").length},
     {id:"reminders", label:"Reminders", count: () => noResponse().length, red: true},
-    {id:"meetings", label:"Meetings", tag: 2},
     {grp:"Project"},
     {id:"setup", label:"Setup"}
   ];
@@ -464,24 +463,24 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       renderNav();
       document.getElementById("tmain").innerHTML = !tasks().length
         ? `<div class="banner warn">No task data loaded for ${S.ver.toUpperCase()} yet. Run build_mockup.py after the task tables are in 03-credit-task-data.</div>`
-        : ({overview, plan, mine, credits, review, reminders, meetings, setup})[S.view]();
+        : ({overview, plan, mine, credits, reminders, setup})[S.view]();
     }
     if (window.Collab) Collab.after(S.page === "dashboard" ? "dash/" + S.view : S.page);
   }
 
   // ---------- Views ----------
   function statusBar(list) {
-    const c = {todo:0, progress:0, review:0, revise:0, done:0}; list.forEach(t => c[t.status]++);
+    const c = {todo:0, progress:0, done:0}; list.forEach(t => c[t.status]++);
     const n = list.length || 1;
-    return `<div class="track">${["done","review","progress","revise","todo"].map(s => c[s] ? `<i style="width:${c[s] / n * 100}%;background:${SCOL[s]}" title="${STATUS[s]}: ${c[s]}"></i>` : "").join("")}</div>`;
+    return `<div class="track">${["done","progress","todo"].map(s => c[s] ? `<i style="width:${c[s] / n * 100}%;background:${SCOL[s]}" title="${STATUS[s]}: ${c[s]}"></i>` : "").join("")}</div>`;
   }
-  function legend() { return `<div class="legend">${["done","review","progress","revise","todo"].map(s => `<span><i style="background:${SCOL[s]}"></i>${STATUS[s]}</span>`).join("")}<span><i style="background:var(--red)"></i>Overdue</span></div>`; }
+  function legend() { return `<div class="legend">${["done","progress","todo"].map(s => `<span><i style="background:${SCOL[s]}"></i>${STATUS[s]}</span>`).join("")}<span><i style="background:var(--red)"></i>Overdue</span></div>`; }
 
 
   const PHASES = [
     {n: 0.5, name: "See what Iris can do", where: "", line: "See how much we can build on Iris on our own, before building anything custom."},
     {n: 1, name: "Track the work (MVP)", where: "Its own agent in Iris, called \"LEED Documentation Tracker\".", line: "A dashboard and a subagent in Iris. Task lists for v4 and v5, reminders, review queue. Link the templates and guides that already exist for people to reference. Dashboard has owners report exports and LEED admin exports."},
-    {n: 2, name: "Expand It", where: "Nested under the Sustainability team's LEED Agent, which passes tracking questions to the tracker.", line: "Create / add templates and guides we don't have yet. Nested under the Sustainability team's LEED Agent. Meeting reminders with drafted agendas."},
+    {n: 2, name: "Expand It", where: "Nested under the Sustainability team's LEED Agent, which passes tracking questions to the tracker.", line: "Create / add templates and guides we don't have yet. Nested under the Sustainability team's LEED Agent. Meeting reminders with drafted agendas. File sharing of LEED documentation."},
     {n: 3, name: "Later, to be decided", where: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate.", line: "To be decided: maybe also under the Holistic Design Guide Agent, or it stays separate. Adds Data Warehouse prefill. Miro pull plan export. AI agent reviews files, documents for credits."}
   ];
   function phaseStrip() {
@@ -491,26 +490,24 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
   }
   function how() {
     const roles = [
-      ["LEED admin (HGA Sustainability)", "Sets up the project and updates milestone dates; approves the reminder plan once; confirms or sends back work; steps in when someone stops responding."],
-      ["HGA team member", "Does tasks; marks them Done with a file link, or Blocked."],
+      ["LEED admin (HGA Sustainability)", "Sets up the project and updates milestone dates; approves the reminder plan once; steps in when someone stops responding."],
+      ["HGA team member", "Does tasks; marks them Done from emailed link or dashboard."],
       ["Consultant or contractor", "Same, from an emailed link. No login."],
-      ["Owner (the client)", "Signs off the owner's items from a link."],
-      ["Meeting owner " + ph(2), "Gets a reminder with a drafted agenda; sets the meeting in Outlook."]
+      ["Owner (the client)", "Same, from an emailed link. No login."],
     ];
     const split = [
-      ["Runs automatically", "Ordinary software rules, no AI", "var(--teal)", ["Builds and assigns tasks", "Sets and moves due dates", "Sends reminder emails (Outlook)", "Alerts the LEED admin after 2 missed reminders"]],
-      ["The AI agent does", "Reading and writing", "var(--deep)", ["Answers questions in Iris", "Checks submitted files (Phase 3)", "Writes the Monday summary", "Drafts nudges (and meeting agendas, Phase 2)"]],
-      ["People decide", "One click each", "var(--green-d)", ["Approve setup and the reminder plan", "Confirm or send back work", "Approve what the agent writes", "Set meetings in Outlook (Phase 2)"]]
+      ["Runs automatically:", "Ordinary software rules, no AI", "var(--teal)", ["Builds and assigns tasks", "Sets and moves due dates", "Sends reminder emails (Outlook)", "Alerts the LEED admin after 2 missed reminders"]],
+      ["The AI agent does:", "Reading and writing", "var(--deep)", ["Answers questions in Iris", "Writes the Monday summary", "Drafts and sends nudges"]],
+      ["The people do:", "One click each", "var(--green-d)", ["Approve setup and the reminder plan", "Approve what the agent writes", "Request additional nudges", "Update due dates if deadlines change"]]
     ];
     const steps = [
-      ["The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.", "Tells the tracker which tasks apply and who does them."],
-      ["The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once.", "No hand-built lists; reminders then run on their own."],
-      ["Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.", "Replaces chasing people by hand."],
-      ["Anyone at HGA can ask the tracker agent in Iris who's behind, what's due at the next milestone or what's waiting for review, and have it draft extra nudges for the LEED admin to approve.", "Same answers as the dashboard, without opening it."],
-      ["The person marks the task Done with a file link.", "The tracker knows it's ready to check."],
-      ["The LEED admin checks the file and confirms it or sends it back.", "Gaps are caught early; a person decides."],
-      ["Every Monday the LEED admin gets an email summary.", "One view of what's late."],
-      ["At the end, confirmed files are listed by credit for the LEED admin to submit.", "Nothing left to gather."]
+      "The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.",
+      "The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once. If an admin updates a phase deadline, the due dates are automatically updated.",
+      "Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.",
+      "Anyone at HGA can ask the tracker agent in Iris who's behind, what's due at the next milestone or what's waiting for review, and have it draft extra nudges for the LEED admin to approve.",
+      "The person marks the task Done, In Progress, or Not Started.",
+      "The dashboard and progress is automatically updated based on responses.",
+      "Every Monday the LEED admin gets an email summary."
     ];
     const terms = [
       ["LEED", "A green-building certification. A project earns it by documenting that the design and construction meet set requirements."],
@@ -528,12 +525,12 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     ];
     const sum = "cursor:pointer;font-size:17px;font-weight:600;color:var(--deep);margin-top:22px";
     return `
-      <h2>What we're building</h2>
-      <p class="lede">The LEED Documentation Tracker keeps track of the documents a building project needs for LEED certification: who owes what, by when, and whether it has been checked. People use it through a web dashboard, by chatting with an AI agent in Iris, or both. It sends automated reminders to people who owe documentation, and alerts you if they don't respond.</p>
-      <h3>What IT builds in Phase 1</h3>
+      <h2>Overview:</h2>
+      <p class="lede">The LEED Documentation Tracker keeps track of the documents a building project needs for LEED certification: who owes what, by when, and whether it's done. People use it through a web dashboard, by chatting with an AI agent in Iris, or both. It sends automated reminders to people who owe documentation, and alerts you if they don't respond.</p>
+      <h3>Build in Phase 1</h3>
       <div class="gos">
-        <button class="go" data-page="dashboard"><b>The dashboard</b><span>A web app: every task, who owes it, when it's due and whether it has been checked.</span><em>Open mockup 2 →</em></button>
-        <button class="go" data-page="iris"><b>The tracker agent in Iris</b><span>The same tracker as a chat: ask who's behind, what's due, what needs review.</span><em>Open mockup 3 →</em></button>
+        <button class="go" data-page="dashboard"><b>The dashboard</b><span>A web app: every task, who owes it, when it's due and whether it's done.</span><em>Open mockup 2 →</em></button>
+        <button class="go" data-page="iris"><b>The tracker agent in Iris</b><span>The same tracker as a chat: ask who's behind and what's due; have it nudge people.</span><em>Open mockup 3 →</em></button>
         <button class="go" data-view="reminders"><b>Reminder emails (Outlook)</b><span>Sent on their own, on a plan the LEED admin approves once.</span><em>See it in the dashboard →</em></button>
         <button class="go" data-view="mine"><b>No-login checklist links</b><span>Consultants and contractors open their own tasks from an email link.</span><em>See it in the dashboard →</em></button>
         <button class="go" data-view="overview"><b>Reports and links</b><span>Owner report and LEED admin exports; each task links the templates and guides HGA already has.</span><em>See it in the dashboard →</em></button>
@@ -541,16 +538,16 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <h3>Phases</h3>
       <p class="muted" style="margin-top:-6px">What each phase adds.</p>
       ${phaseStrip()}
-      <h3>How a project runs through it</h3>
-      <div class="card"><ol style="margin:0;padding-left:22px">${steps.map(([s, why]) => `<li style="margin:0 0 8px">${esc(s)} <span class="muted"><b>Why:</b> ${esc(why)}</span></li>`).join("")}</ol></div>
-      <h3 style="margin-top:22px">Who does which kind of work</h3>
+      <h3>Steps for a project in Phase 1</h3>
+      <div class="card"><ol style="margin:0;padding-left:22px">${steps.map(s => `<li style="margin:0 0 8px">${esc(s)}</li>`).join("")}</ol></div>
+      <h3 style="margin-top:22px">Who does what in Phase 1</h3>
       <div class="grid g3">${split.map(([h, sub, col, items]) => `<div class="card" style="border-top:4px solid ${col}"><h3 style="margin-bottom:2px">${h}</h3><div class="muted" style="margin-bottom:8px">${sub}</div><ul style="margin:0;padding-left:18px;font-size:14px">${items.map(i => `<li style="margin:4px 0">${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
       <h3 style="margin-top:22px">Who uses it</h3>
       <div class="card" style="padding:0 16px"><table><tbody>${roles.map(([r, d]) => `<tr><td style="width:30%"><b>${r}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
       <details open style="margin-top:22px"><summary style="${sum}">Dashboard, Iris or both</summary>
       <p class="muted">Every action works from the dashboard alone, Iris alone, or both. A change in one shows in the other.</p>
       <div class="card" style="padding:0"><table><thead><tr><th>To...</th><th>In the dashboard</th><th>In Iris</th></tr></thead><tbody>
-        ${[["See where the project stands","Overview","“Are we on track for 100% DD?”"],["See what someone owes","My tasks / Pull plan","“What does Plumbing owe us?”"],["Review submitted work","Review queue","“What's waiting for my review?”"],["Follow up","Reminders","“Who hasn't responded?”"],["Set up a project","Setup","Drop the scorecard and team list into the chat"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+        ${[["See where the project stands","Overview","“Are we on track for 100% DD?”"],["See what someone owes","My tasks / Pull plan","“What does Plumbing owe us?”"],["Follow up","Reminders","“Who hasn't responded?”"],["Set up a project","Setup","Drop the scorecard and team list into the chat"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
       </tbody></table></div></details>
       <details style="margin-top:14px"><summary style="${sum}">Terms used in this mockup</summary>
       <div class="card" style="padding:0 16px;margin-top:10px"><table><tbody>${terms.map(([t, d]) => `<tr><td style="width:22%"><b>${t}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></details>`;
@@ -586,7 +583,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <p class="lede">Project status at a glance, for the LEED admin. Sample project, LEED ${S.ver} new construction, ${credits} credits, ${all.length} tasks. Mockup date: ${fmt(TODAY)}.</p>
       <div class="row" style="margin:-6px 0 14px"><button class="btn small ghost" data-act="toast" data-msg="Downloads the owner report (simulated)">Export owner report</button><button class="btn small ghost" data-act="toast" data-msg="Downloads the LEED admin report (simulated)">Export LEED admin report</button></div>
       <div class="kpis">
-        <div class="kpi"><b>${Math.round(done / all.length * 100)}%</b><span>${done} of ${all.length} tasks confirmed</span></div>
+        <div class="kpi"><b>${Math.round(done / all.length * 100)}%</b><span>${done} of ${all.length} tasks done</span></div>
         <div class="kpi"><b class="amber">${cmOpen.length}</b><span>open tasks due at ${cm} (${fmt(MS_DATE[cm])})</span></div>
         <div class="kpi"><b class="red">${late.length}</b><span>overdue tasks</span></div>
         <div class="kpi"><b class="red">${new Set(nr.map(t => t.who)).size}</b><span>people who haven't responded to reminders</span></div>
@@ -596,9 +593,9 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
         <div class="card"><h3>Progress by discipline</h3><div class="bars">${byDisc.map(x => `<div class="bar"><span>${x.d}</span>${statusBar(x.list)}<span class="n">${x.list.length}</span></div>`).join("")}</div></div>
         <div class="card"><div class="row"><h3>Needs attention</h3><span class="spacer"></span><button class="btn small ghost" data-view="reminders">Go to reminders</button></div>
           <div class="tl">${attention.map(taskRow).join("") || "<p class='muted'>Nothing overdue.</p>"}</div></div>
-        <div class="card"><div class="row"><h3>Coming up</h3><span class="spacer"></span>${ph(2)}</div><div class="muted" style="margin-bottom:6px">Required meetings. The tracker reminds the owner to set each one.</div>
-          ${next.map(x => `<div class="meet" style="grid-template-columns:60px 1fr"><div class="date"><small>${fmt(MS_DATE[x.ms]).split(" ")[0].toUpperCase()}</small><b>${new Date(MS_DATE[x.ms] + "T12:00").getDate()}</b></div><div><b>${x.name}</b><div class="muted">${x.ms} · set by ${PEOPLE[x.owner].name} (${x.owner})</div></div></div>`).join("")}
-          <button class="btn small ghost" data-view="meetings">Open meetings</button></div>
+        <div class="card"><div class="row"><h3>Next milestone: ${cm}</h3><span class="spacer"></span><span class="muted">${fmt(MS_DATE[cm])}</span></div><div class="muted" style="margin-bottom:6px">Open tasks due at ${cm}, by discipline.</div>
+          <div class="bars">${usedDisc().map(d => ({d, list: cmTasks.filter(t => t.disc === d)})).filter(x => x.list.length).map(x => `<div class="bar"><span>${x.d}</span>${statusBar(x.list)}<span class="n">${x.list.filter(t => t.status !== "done").length} open</span></div>`).join("") || "<p class='muted'>Nothing due.</p>"}</div>
+          <button class="btn small ghost" data-filterms="${cm}" style="margin-top:10px">Show in pull plan</button></div>
       </div>`;
   }
 
@@ -618,7 +615,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     return `
       <h2>Pull plan</h2>
       <p class="lede">All tasks by milestone (columns) and discipline (rows), for the LEED admin. Click a task for its steps.</p>
-      ${filterBar({extra: `<button class="btn small ghost" data-act="miro">Export to Miro ${ph(3)}</button>`})}
+      ${filterBar()}
       <div class="pp-wrap"><table class="pp"><thead><tr><th>Discipline</th>${ms.map(m => `<th class="${m === cm ? "now" : ""}">${m}<small>${fmt(MS_DATE[m])}</small></th>`).join("")}</tr></thead>
       <tbody>${ds.map(d => { const row = list.filter(t => t.disc === d); if (!row.length) return ""; return `<tr><td>${esc(d)}<div class="muted" style="font-weight:400">${esc(PEOPLE[d] ? PEOPLE[d].name : "")}</div></td>${ms.map(m => `<td class="${m === cm ? "now" : ""}">${row.filter(t => t.ms === m).map(chip).join("")}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>
       ${legend()}`;
@@ -643,7 +640,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
         <select id="psel" data-f="person">${usedDisc().map(x => `<option value="${esc(x)}" ${x === d ? "selected" : ""}>${esc(PEOPLE[x] ? PEOPLE[x].name : x)} (${esc(x)})</option>`).join("")}</select>
         <span class="muted">${esc(p.co)} · ${list.length} open tasks</span><span class="spacer"></span>
         <button class="btn small ghost" data-act="checklink">Preview the consultant's email</button></div>
-      <div class="card">${Object.keys(groups).sort((a, b) => MILESTONES.indexOf(a) - MILESTONES.indexOf(b)).map(m => `<div class="msh"><span>${m}</span><span>${fmt(MS_DATE[m])}</span></div><div class="tl">${groups[m].map(t => taskRow(t, {edit: true})).join("")}</div>`).join("") || "<p class='muted'>All tasks confirmed.</p>"}</div>`;
+      <div class="card">${Object.keys(groups).sort((a, b) => MILESTONES.indexOf(a) - MILESTONES.indexOf(b)).map(m => `<div class="msh"><span>${m}</span><span>${fmt(MS_DATE[m])}</span></div><div class="tl">${groups[m].map(t => taskRow(t, {edit: true})).join("")}</div>`).join("") || "<p class='muted'>All tasks done.</p>"}</div>`;
   }
 
   function credits() {
@@ -736,7 +733,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
           <p class="muted" style="margin-top:10px">New construction (BD+C) · Target: Gold</p></div>
         <div class="card"><h3><span class="stepnum done">2</span> Scorecard and team</h3>
           <div class="row"><button class="btn ghost" data-act="toast" data-msg="Scorecard imported (simulated)">Upload scorecard (.xlsx)</button><button class="btn ghost" data-act="toast" data-msg="Team list imported (simulated)">Upload team list (.xlsx)</button></div>
-          <p class="muted">The scorecard sets which credits apply; the team list sets who does each discipline. ${ph(3)} Prefilled from HGA's Data Warehouse.</p>
+          <p class="muted">The scorecard sets which credits apply; the team list sets who does each discipline.</p>
           <table><thead><tr><th>Discipline</th><th>Person</th><th>Company</th></tr></thead><tbody>${usedDisc().slice(0, 8).map(d => `<tr><td>${esc(d)}</td><td>${esc(PEOPLE[d] ? PEOPLE[d].name : "")}</td><td class="muted">${esc(PEOPLE[d] ? PEOPLE[d].co : "")}</td></tr>`).join("")}<tr><td colspan=3 class="muted">+ ${Math.max(0, usedDisc().length - 8)} more</td></tr></tbody></table></div>
         <div class="card"><h3><span class="stepnum done">3</span> Milestone dates</h3>
           <table><tbody>${usedMs().map(m => `<tr><td>${m}</td><td><input class="msinput" type="date" value="${MS_DATE[m]}" aria-label="${m} date"></td></tr>`).join("")}</tbody></table>
@@ -770,7 +767,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
             <li>Every task has a credit, a discipline, a milestone and steps.</li>
             <li>The dashboard and Iris use the same project record. Every action works from either one, or both.</li>
             <li>The LEED tracker and the Project Kick-off are separate tools and are not connected.</li>
-            <li>A person approves anything the agent writes from scratch, confirms work, and approves owner or date changes.</li>
+            <li>A person approves anything the agent writes from scratch, and approves owner or date changes.</li>
             <li>Every send and change is logged with who did it.</li>
           </ul></div>
       </div>`;
@@ -797,12 +794,11 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
           ${t.tool ? `<a href="#" data-act="toast" data-msg="Opens the tool (link added by Sustainability)"><i>Tool</i>${esc(t.tool)}</a>` : ""}
           <a href="#" data-act="toast" data-msg="Opens the HGA template in SharePoint (to be linked)"><i>Template</i>HGA template for this deliverable</a>
           <a href="#" data-act="toast" data-msg="Opens an example from a past HGA project (to be added)"><i>Example</i>Example from a past HGA project</a>
-          <p class="muted" style="margin:6px 0 0">Phase 1 links the templates and guides HGA already has. ${ph(2)} adds the ones it doesn't have yet.</p>
           <a href="#" data-act="toast" data-msg="Opens the reference guide section"><i>Guide</i>LEED ${S.ver} reference guide: ${esc(t.credit)}</a>
         </div>
         ${t.notes ? `<h4 style="margin-top:14px">Notes</h4><p style="font-size:14px">${esc(t.notes)}</p>` : ""}
         <h4 style="margin-top:14px">History</h4>
-        <div class="hist"><div>${fmt(addDays(MS_DATE["50% SD"], -30))} · Assigned to ${esc(t.who)} at project setup</div>${t.reminders ? `<div>${fmt(addDays(t.due, -7))} · Reminder sent (Outlook)</div>` : ""}${t.status !== "todo" ? `<div>${fmt(addDays(t.due, -3))} · ${esc(t.who)} marked ${STATUS[t.status === "done" ? "review" : t.status]}</div>` : ""}${t.status === "done" ? `<div>${fmt(addDays(t.due, 2))} · Confirmed by the LEED admin</div>` : ""}</div>
+        <div class="hist"><div>${fmt(addDays(MS_DATE["50% SD"], -30))} · Assigned to ${esc(t.who)} at project setup</div>${t.reminders ? `<div>${fmt(addDays(t.due, -7))} · Reminder sent (Outlook)</div>` : ""}${t.status !== "todo" ? `<div>${fmt(addDays(t.due, -3))} · ${esc(t.who)} marked ${STATUS[t.status]}</div>` : ""}</div>
         <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="askabout" data-id="${t.id}">Ask about this in Iris</button></div>
       </div></div>`;
     (document.getElementById("tool") || document.body).appendChild(wrap);
@@ -813,13 +809,12 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
   }
 
   // ---------- Chat ----------
-  const SUGG = () => ["Who hasn't responded?", "What's waiting for my review?", `What's due at ${currentMs()}?`, "What does Plumbing owe us?", "Nudge everyone overdue", "Does our roof meet the v5 reflectance rule?", "Prepare the CxA design review agenda"];
+  const SUGG = () => ["Who hasn't responded?", `What's due at ${currentMs()}?`, "What does Plumbing owe us?", "Nudge everyone overdue", "What's overdue?", "Does our roof meet the v5 reflectance rule?"];
   const AGENT = {1: "LEED Documentation Tracker", 2: "LEED Agent", 3: "Holistic Design Guide Agent"};
   const ROUTE = {1: "", 2: "LEED Agent → LEED Documentation Tracker · ", 3: "Holistic Design Guide Agent → LEED Agent → LEED Documentation Tracker · "};
   function iris() {
-    const p = PHASES.find(x => x.n === S.phase);
     return `${mockLabel("The tracker in Iris", "The same tracker as a chat in Iris, HGA's AI tool. The chat is scripted: try the suggestions.")}
-      <div class="annot"><b>Where the chat lives</b><div class="vswitch" role="group" aria-label="Phase">${PHASES.filter(x => x.n >= 1).map(x => `<button data-phase="${x.n}" style="${S.phase === x.n ? "background:var(--deep);color:#fff" : "color:var(--deep)"}">Phase ${x.n}: ${x.n === 1 ? "own agent" : x.n === 2 ? "under LEED Agent" : "under Holistic Design Guide"}</button>`).join("")}</div><span>${ph(p.n)} ${p.where} The tracker behind it does not change.</span></div>
+      <div class="annot"><span><b>Phase 1:</b> the tracker is its own agent in Iris. In Phase 2 people reach it through the Sustainability team's LEED Agent; the tracker behind it stays the same.</span></div>
       <div class="frame">${frameBar("Iris")}<div class="irisapp"><div class="irishead"><b>Iris</b><span class="agentpick">${AGENT[S.phase]} ▾</span><span>Project: Riverside Health Clinic</span><span class="spacer"></span><span>Claude · HGA</span></div><div id="chat" style="display:flex;flex-direction:column;flex:1;min-height:0"></div></div></div>`;
   }
   function interpAnswer(q) {
@@ -829,7 +824,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
   function toolFor(q) {
     const ql = q.toLowerCase();
     if (/respond|heard back/.test(ql)) return "list_unresponsive";
-    if (/review|submitted|check/.test(ql) && !/cxa/.test(ql)) return "get_review_queue";
+    if (/review|submitted|check|file/.test(ql) && !/cxa/.test(ql)) return "get_project_status";
     if (/draft|remind|nudge|chase/.test(ql)) return "draft_nudges";
     if (/set up|schedule|meeting|kickoff|agenda/.test(ql)) return "draft_meeting_agenda";
     if (/due|left|open/.test(ql)) return "list_tasks";
@@ -856,13 +851,9 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       const by = {}; ts.forEach(t => (by[t.who] = by[t.who] || []).push(t));
       return `<b>${Object.keys(by).length} people</b> haven't responded${ms ? " on " + ms + " items" : ""}:<ul>${Object.keys(by).map(p => `<li><b>${esc(p)}</b> (${esc(by[p][0].disc)}): ${by[p].map(t => `<a href="#" data-task="${t.id}" class="code">${esc(t.code)}</a>`).join(", ")}, ${Math.max(...by[p].map(t => t.reminders))} reminder${Math.max(...by[p].map(t => t.reminders)) > 1 ? "s" : ""}</li>`).join("")}</ul><div class="acts"><button class="btn small" data-act="draftall">Write extra nudges</button></div><div class="src">From reminder log and task statuses</div>`;
     }
-    if (/review|submitted|check/.test(ql) && !/cxa/.test(ql)) { const q = tasks().filter(t => t.status === "review"), gaps = q.filter(t => !checkFor(t).ok); return `<b>${q.length} items</b> are waiting for your review. ${ph(3)} The AI check says ${q.length - gaps.length} look complete and ${gaps.length} have possible gaps:<ul>${gaps.slice(0, 5).map(t => `<li><a href="#" data-task="${t.id}" class="code">${esc(t.code)}</a> ${esc(short(t.act, 40))}: ${esc(short(checkFor(t).note.replace(/^Possible gap at /, ""), 70))}</li>`).join("")}</ul><div class="acts"><button class="btn small" data-view="review">Open review queue</button></div>`; }
+    if (/review|submitted|check|file/.test(ql) && !/cxa/.test(ql)) return `In Phase 1 people mark their own tasks Done, In progress or Not started, and the dashboard updates from that. Sharing and reviewing files comes in Phase 2. ${tasks().filter(t => t.status === "done").length} of ${tasks().length} tasks are marked Done.<div class="acts"><button class="btn small ghost" data-view="overview">Open the dashboard</button></div>`;
     if (/draft|remind|nudge|chase/.test(ql)) { draftAll(); return `Routine reminders already go out on their own. I've drafted a <b>personal nudge for ${S.drafts.length} people</b>.<div class="approve">These go out only when you click Send.</div><div class="acts"><button class="btn small" data-view="reminders">Review</button><button class="btn small green" data-act="approveall">Send all</button></div>`; }
-    if (/set up|schedule|meeting|kickoff|review/.test(ql) && !/what/.test(ql)) {
-      const mt = MEETINGS.find(x => ql.includes(x.name.toLowerCase().split(" ")[0]) && (ql.includes(x.name.toLowerCase().split(" ")[1] || "") )) || MEETINGS.find(x => ql.includes("cxa") ? x.id === "m3" : ql.includes("construction") ? x.id === "m5" : x.id === "m1");
-      S.proposed[mt.id] = true;
-      return `${ph(2)} Here's a drafted agenda for the <b>${mt.name}</b>. ${PEOPLE[mt.owner].name} (${mt.owner}) sets the meeting in Outlook; I'll remind them with this agenda ready to paste.${inviteHtml(mt)}<div class="acts"><button class="btn small" data-view="meetings">Open in Meetings</button></div>`;
-    }
+    if (/set up|schedule|meeting|kickoff|agenda/.test(ql) && !/what/.test(ql)) return `Meeting reminders with drafted agendas come in Phase 2. For now I can tell you what's due before the next milestone, or who hasn't responded.`;
     if (/due|what.s left|open/.test(ql) && ms) {
       const ts = tasks().filter(t => t.ms === ms && t.status !== "done"); const by = {}; ts.forEach(t => (by[t.disc] = by[t.disc] || 0, by[t.disc]++));
       return `<b>${ts.length} open tasks</b> are due at ${ms} (${fmt(MS_DATE[ms])}): ${Object.keys(by).map(d => `${by[d]} ${esc(d)}`).join(", ")}.${list(ts, 6)}<div class="acts"><button class="btn small ghost" data-filterms="${esc(ms)}">Show in pull plan</button></div>`;
@@ -872,11 +863,11 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       return `<b>${esc(PEOPLE[disc] ? PEOPLE[disc].name : disc)}</b> (${esc(disc)}) has <b>${ts.length} open tasks</b>${late.length ? `, <span class="od">${late.length} overdue</span>` : ""}. Next up:${list(ts, 5)}<div class="acts"><button class="btn small ghost" data-person="${esc(disc)}">Open their task list</button></div>`;
     }
     const code = tasks().find(t => ql.includes(t.code.toLowerCase()));
-    if (code) { const ts = tasks().filter(t => t.code === code.code); return `<b>${esc(code.code)} ${esc(code.credit)}</b>: ${ts.filter(t => t.status === "done").length} of ${ts.length} tasks confirmed.${list(ts, 8)}`; }
+    if (code) { const ts = tasks().filter(t => t.code === code.code); return `<b>${esc(code.code)} ${esc(code.credit)}</b>: ${ts.filter(t => t.status === "done").length} of ${ts.length} tasks done.${list(ts, 8)}`; }
     if (/behind|overdue|late/.test(ql)) { const ts = tasks().filter(t => t.late); return `<b>${ts.length} tasks</b> are overdue.${list(ts, 6)}<div class="acts"><button class="btn small" data-act="draftall">Write extra nudges</button></div>`; }
     return `I can answer from this project's records: who hasn't responded, what's due at a milestone, what a discipline owes, the status of a credit (e.g. "${tasks()[5] ? tasks()[5].code : "WEp2"}"), or draft reminders. Questions about LEED rules go to the LEED Agent.`;
   }
-  function ask(q) { S.page = "iris"; S.chat.push({ai: false, html: esc(q)}); const interp = /meet|sri|allowed|ok for|comply|requirement|threshold|count toward/i.test(q);
+  function ask(q) { S.page = "iris"; S.chat.push({ai: false, html: esc(q)}); const interp = /\bmeets?\b|sri|allowed|ok for|comply|requirement|threshold|count toward/i.test(q);
     S.chat.push({ai: true, html: interp ? interpAnswer(q) : `<div class="tool">${ROUTE[S.phase]}Ran <b>${toolFor(q)}</b></div>` + answer(q)}); render(); }
 
   function draftAll() {
@@ -924,7 +915,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     const el = e.target;
     if (el.dataset.f === "person") { S.person = el.value; render(); return; }
     if (el.dataset.f) { S[el.dataset.f] = el.value; render(); return; }
-    if (el.dataset.status) { const t = tasks().find(x => x.id === el.dataset.status); t.status = el.value; t.late = t.late && !["done","review"].includes(t.status); if (t.status !== "todo") t.responded = true; toast(`${t.code} marked ${STATUS[t.status]}`); render(); }
+    if (el.dataset.status) { const t = tasks().find(x => x.id === el.dataset.status); t.status = el.value; t.late = t.late && t.status !== "done"; if (t.status !== "todo") t.responded = true; toast(`${t.code} marked ${STATUS[t.status]}`); render(); }
   });
   document.addEventListener("submit", e => { if (e.target.id === "chatform") { e.preventDefault(); const q = document.getElementById("chatq").value.trim(); if (q) ask(q); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
