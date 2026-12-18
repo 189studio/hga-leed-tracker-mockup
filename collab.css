@@ -86,5 +86,5 @@ body.cx-editing [data-cx-orig] { background: rgba(255, 214, 102, .28); border-ra
 .cx-active { outline: 2px solid var(--blue) !important; outline-offset: 2px; background: #fff !important; color: inherit; cursor: text; }
 .cx-flash { animation: cx-flash 1.6s ease; }
 @keyframes cx-flash { 0%, 60% { box-shadow: 0 0 0 4px rgba(255, 180, 0, .6); } 100% { box-shadow: none; } }
-.cx-estatus { position: fixed; left: 140px; bottom: 22px; z-index: 60; max-width: min(560px, calc(100vw - 320px)); padding: 6px 12px; border-radius: 8px; background: var(--ink, #1F2A30); color: #fff; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 60, 75, .2); pointer-events: none; }
-body.presenting .cx-estatus { display: none; }
+.cx-saved { box-shadow: 0 0 0 3px rgba(110, 139, 61, .55) !important; transition: box-shadow .3s; }
+.cx-epill.bad { background: var(--red, #A63A2B); color: #fff; border-color: transparent; }

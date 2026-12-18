@@ -95,7 +95,8 @@
     const row = { page: PAGE, key, scope: scopeOf(e), original, html, updated_at: new Date().toISOString() };
     const { error } = await db.from("text_edits").upsert(row, { onConflict: "page,key" });
     if (error) { say(error.code === "42501" ? "Not saved: this account isn't allowed to edit, or you were signed out. Sign in again." : "Not saved: " + error.message); return false; }
-    originals[key] = original; upsertLocal(row); say("Saved. Everyone with the link sees it."); return true;
+    originals[key] = original; upsertLocal(row); say("Saved. Everyone with the link sees it.");
+    e.classList.add("cx-saved"); setTimeout(() => e.classList.remove("cx-saved"), 1200); return true;
   }
   async function restore(key) {
     const { error } = await db.from("text_edits").delete().eq("page", PAGE).eq("key", key);
@@ -174,8 +175,7 @@
   let sayTimer;
   function say(t) {
     note = t; const n = document.querySelector(".cx-enote"); if (n) n.textContent = t;
-    const st = document.querySelector(".cx-estatus");
-    if (st) { st.textContent = t || "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label."; clearTimeout(sayTimer); if (/^Saved|restored/.test(t)) sayTimer = setTimeout(() => say(""), 2500); }
+    if (/^Not /.test(t)) { const p = document.querySelector(".cx-epill"); if (p) { p.textContent = "Not saved"; p.classList.add("bad"); clearTimeout(sayTimer); sayTimer = setTimeout(() => { p.classList.remove("bad"); renderPill(); }, 3000); } }
   }
   function setEditing(on) {
     editing = on && isEditor; C.quiet = editing;
@@ -196,11 +196,7 @@
       }); }
     p.textContent = editing ? "Done editing" : "Edit text";
     p.classList.toggle("on", editing);
-    let st = document.querySelector(".cx-estatus");
-    if (OPEN && editing) {
-      if (!st) { st = el("div", "cx-estatus"); st.setAttribute("role", "status"); document.body.appendChild(st); }
-      st.textContent = note || "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label.";
-    } else if (st) st.remove();
+    p.title = editing ? "Click any text to change it. Enter saves, Esc cancels. Double-click a button or tab to change its label." : "Turn on text editing";
   }
   function renderPanel() {
     let d = document.querySelector(".cx-epanel");
