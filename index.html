@@ -60,6 +60,32 @@
   .ph2 { background: #E1F0F4; color: #1E6E82; }
   .ph3 { background: #EEE8F5; color: #5B4A7A; }
   .ph05 { background: #EEF1F2; color: #46565B; }
+  /* Owner report: one page, simple on purpose */
+  .orpt { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 34px 40px 26px; box-shadow: 0 6px 24px rgba(0, 60, 75, .08); }
+  .orpt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line-2); }
+  .orpt-head small { display: block; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .orpt-head h2 { font-size: 28px; margin: 4px 0 2px; }
+  .orpt-head span { color: var(--soft); font-size: 14px; }
+  .orpt-date { text-align: right; font-size: 13px; color: var(--muted); }
+  .orpt-date b { display: block; font-size: 16px; color: var(--deep); font-weight: 600; }
+  .orpt-main { display: grid; grid-template-columns: 220px 1fr; gap: 36px; align-items: center; padding: 28px 0; }
+  .donut { position: relative; width: 220px; height: 220px; }
+  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut .mid b { font-size: 44px; font-weight: 600; color: var(--deep); line-height: 1; font-variant-numeric: tabular-nums; }
+  .donut .mid span { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .orpt-nums { display: grid; gap: 14px; }
+  .orpt-num { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; font-size: 16px; color: var(--soft); }
+  .orpt-num i { width: 14px; height: 14px; border-radius: 4px; display: block; }
+  .orpt-num b { font-size: 24px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .orpt-next { margin-top: 6px; padding: 12px 14px; border-radius: 10px; background: var(--mist); color: var(--deep); font-size: 14.5px; }
+  .orpt-cats h4 { margin-bottom: 10px; }
+  .orpt-cat { display: grid; grid-template-columns: 320px 1fr 48px; gap: 14px; align-items: center; font-size: 14px; padding: 5px 0; }
+  .orpt-cat .t { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+  .orpt-cat .t i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
+  .orpt-cat b { text-align: right; font-weight: 600; color: var(--deep); font-variant-numeric: tabular-nums; }
+  .orpt-foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  @media (max-width: 900px) { .orpt { padding: 22px; } .orpt-main { grid-template-columns: 1fr; justify-items: center; } .orpt-cat { grid-template-columns: 1fr 1fr 40px; } }
   .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -301,12 +327,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612172322">
+<link rel="stylesheet" href="collab.css?v=202612172327">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612172322"></script>
-<script src="files.js?v=202612172322"></script>
-<script src="collab.js?v=202612172322"></script>
-<script src="edit.js?v=202612172322"></script>
+<script src="config.js?v=202612172327"></script>
+<script src="files.js?v=202612172327"></script>
+<script src="collab.js?v=202612172327"></script>
+<script src="edit.js?v=202612172327"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -404,6 +430,8 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     {id:"credits", label:"Credits"},
     {grp:"Follow up"},
     {id:"reminders", label:"Reminders", count: () => noResponse().length, red: true},
+    {grp:"Reports"},
+    {id:"owner", label:"Owner report"},
     {grp:"Project"},
     {id:"setup", label:"Setup"}
   ];
@@ -463,7 +491,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       renderNav();
       document.getElementById("tmain").innerHTML = !tasks().length
         ? `<div class="banner warn">No task data loaded for ${S.ver.toUpperCase()} yet. Run build_mockup.py after the task tables are in 03-credit-task-data.</div>`
-        : ({overview, plan, mine, credits, reminders, setup})[S.view]();
+        : ({overview, plan, mine, credits, reminders, owner, setup})[S.view]();
     }
     if (window.Collab) Collab.after(S.page === "dashboard" ? "dash/" + S.view : S.page);
   }
@@ -533,7 +561,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
         <button class="go" data-page="iris"><b>The tracker agent in Iris</b><span>The same tracker as a chat: ask who's behind and what's due; have it nudge people.</span><em>Open mockup 3 →</em></button>
         <button class="go" data-view="reminders"><b>Reminder emails (Outlook)</b><span>Sent on their own, on a plan the LEED admin approves once.</span><em>See it in the dashboard →</em></button>
         <button class="go" data-view="mine"><b>No-login checklist links</b><span>Consultants and contractors open their own tasks from an email link.</span><em>See it in the dashboard →</em></button>
-        <button class="go" data-view="overview"><b>Reports and links</b><span>Owner report and LEED admin exports; each task links the templates and guides HGA already has.</span><em>See it in the dashboard →</em></button>
+        <button class="go" data-view="owner"><b>Reports and links</b><span>Owner report and LEED admin exports; each task links the templates and guides HGA already has.</span><em>See it in the dashboard →</em></button>
       </div>
       <h3>Phases</h3>
       <p class="muted" style="margin-top:-6px">What each phase adds.</p>
@@ -583,7 +611,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     return `
       <h2>Overview</h2>
       <p class="lede">Project status at a glance, for the LEED admin. Sample project, LEED ${S.ver} new construction, ${credits} credits, ${all.length} tasks. Mockup date: ${fmt(TODAY)}.</p>
-      <div class="row" style="margin:-6px 0 14px"><button class="btn small ghost" data-act="toast" data-msg="Downloads the owner report (simulated)">Export owner report</button><button class="btn small ghost" data-act="toast" data-msg="Downloads the LEED admin report (simulated)">Export LEED admin report</button></div>
+      <div class="row" style="margin:-6px 0 14px"><button class="btn small ghost" data-view="owner">Owner report</button><button class="btn small ghost" data-act="toast" data-msg="Downloads the LEED admin report (simulated)">Export LEED admin report</button></div>
       <div class="kpis">
         <div class="kpi"><b>${Math.round(done / all.length * 100)}%</b><span>${done} of ${all.length} tasks done</span></div>
         <div class="kpi"><b class="amber">${cmOpen.length}</b><span>open tasks due at ${cm} (${fmt(MS_DATE[cm])})</span></div>
@@ -598,6 +626,31 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
         <div class="card"><div class="row"><h3>Next milestone: ${cm}</h3><span class="spacer"></span><span class="muted">${fmt(MS_DATE[cm])}</span></div><div class="muted" style="margin-bottom:6px">Open tasks due at ${cm}, by discipline.</div>
           <div class="bars">${usedDisc().map(d => ({d, list: cmTasks.filter(t => t.disc === d)})).filter(x => x.list.length).map(x => `<div class="bar"><span>${x.d}</span>${statusBar(x.list)}<span class="n">${x.list.filter(t => t.status !== "done").length} open</span></div>`).join("") || "<p class='muted'>Nothing due.</p>"}</div>
           <button class="btn small ghost" data-filterms="${cm}" style="margin-top:10px">Show in pull plan</button></div>
+      </div>`;
+  }
+
+  function owner() {
+    const all = tasks(), n = all.length || 1;
+    const c = {done: 0, progress: 0, todo: 0}; all.forEach(t => c[t.status]++);
+    const pct = Math.round(c.done / n * 100), late = all.filter(t => t.late).length, cm = currentMs();
+    const R = 80, L = 2 * Math.PI * R; let off = 0;
+    const arcs = ["done", "progress", "todo"].map(k => { const len = c[k] / n * L; const a = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${SCOL[k]}" stroke-width="26" stroke-dasharray="${len} ${L - len}" stroke-dashoffset="${-off}"/>`; off += len; return a; }).join("");
+    const cat = cats().filter(k => k !== "Project setup").map(k => { const l = all.filter(t => t.cat === k); return {k, p: Math.round(l.filter(t => t.status === "done").length / (l.length || 1) * 100)}; });
+    return `
+      <h2>Owner report</h2>
+      <p class="lede">A one-page summary the LEED admin exports for the owner. Simple on purpose; the Overview has the detail.</p>
+      <div class="row" style="margin:-6px 0 16px"><button class="btn small" data-act="toast" data-msg="Downloads the owner report as a PDF (simulated)">Download PDF</button><button class="btn small ghost" data-act="toast" data-msg="Opens an Outlook email to the owner with the report attached (simulated)">Email to owner</button></div>
+      <div class="orpt" data-cx-skip>
+        <div class="orpt-head"><div><small>LEED progress report</small><h2>Riverside Health Clinic</h2><span>LEED ${S.ver} BD+C · New construction · Target: Gold</span></div><div class="orpt-date">Status as of<b>${fmt(TODAY)}, 2027</b></div></div>
+        <div class="orpt-main">
+          <div class="donut" role="img" aria-label="${pct}% of documentation done"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--line-2)" stroke-width="26"/>${arcs}</svg><div class="mid"><b>${pct}%</b><span>documentation done</span></div></div>
+          <div class="orpt-nums">
+            ${[["done", "Done"], ["progress", "In progress"], ["todo", "Not started"]].map(([k, l]) => `<div class="orpt-num"><i style="background:${SCOL[k]}"></i><span>${l}</span><b>${c[k]}</b></div>`).join("")}
+            <div class="orpt-next"><b>Next milestone: ${cm}</b>, ${fmt(MS_DATE[cm])}. ${late ? `${late} items are past due and being followed up.` : "Nothing past due."}</div>
+          </div>
+        </div>
+        <div class="orpt-cats"><h4>By LEED category</h4>${cat.map(x => `<div class="orpt-cat"><span>${esc(x.k)}</span><div class="t"><i style="width:${x.p}%"></i></div><b>${x.p}%</b></div>`).join("")}</div>
+        <div class="orpt-foot"><span>Prepared by HGA Sustainability</span><span>LEED Documentation Tracker</span></div>
       </div>`;
   }
 
