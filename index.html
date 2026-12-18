@@ -327,12 +327,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612180919">
+<link rel="stylesheet" href="collab.css?v=202612181125">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612180919"></script>
-<script src="files.js?v=202612180919"></script>
-<script src="collab.js?v=202612180919"></script>
-<script src="edit.js?v=202612180919"></script>
+<script src="config.js?v=202612181125"></script>
+<script src="files.js?v=202612181125"></script>
+<script src="collab.js?v=202612181125"></script>
+<script src="edit.js?v=202612181125"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -519,21 +519,21 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
   function how() {
     const roles = [
       ["LEED admin (HGA Sustainability)", "Sets up the project and updates milestone dates; approves the reminder plan once; steps in when someone stops responding."],
-      ["HGA team member", "Does tasks; marks them Done from emailed link or dashboard."],
+      ["HGA team member", "Does tasks; marks each one Done, In progress or Not started from the emailed link or the dashboard."],
       ["Consultant or contractor", "Same, from an emailed link. No login."],
       ["Owner (the client)", "Same, from an emailed link. No login."],
     ];
     const split = [
       ["Runs automatically:", "Ordinary software rules, no AI", "var(--teal)", ["Builds and assigns tasks", "Sets and moves due dates", "Sends reminder emails (Outlook)", "Alerts the LEED admin after 2 missed reminders"]],
       ["The AI agent does:", "Reading and writing", "var(--deep)", ["Answers questions in Iris", "Writes the Monday summary", "Drafts and sends nudges"]],
-      ["The people do:", "One click each", "var(--green-d)", ["Approve setup and the reminder plan", "Approve what the agent writes", "Request additional nudges", "Update due dates if deadlines change"]]
+      ["The people do:", "One click each", "var(--green-d)", ["Mark their tasks Done, In progress or Not started", "Approve setup and the reminder plan", "Approve what the agent writes", "Request additional nudges", "Update due dates if deadlines change"]]
     ];
     const steps = [
       "The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.",
       "The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once. If an admin updates a phase deadline, the due dates are automatically updated.",
       "Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.",
       "Anyone at HGA can ask the tracker agent in Iris who's behind or what's due at the next milestone, and have it draft extra nudges for the LEED admin to approve.",
-      "The person marks the task Done, In Progress, or Not Started.",
+      "The person marks each task Done, In progress or Not started.",
       "The dashboard and progress is automatically updated based on responses.",
       "Every Monday the LEED admin gets an email summary."
     ];
