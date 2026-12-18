@@ -142,6 +142,7 @@
   function showSelBtn() {
     const sel = window.getSelection(); const main = document.getElementById("main");
     if (selBtn) selBtn.hidden = true;
+    if (window.Collab.quiet) return;
     if (!sel || sel.isCollapsed || !main || !main.contains(sel.anchorNode)) return;
     if (sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest("textarea, input, #cx-outcomes")) return;
     const text = sel.toString().replace(/\s+/g, " ").trim(); if (text.length < 3) return;
@@ -283,6 +284,9 @@
 
   // ---------- public hooks used by the page ----------
   window.Collab = {
+    db, page: PAGE,
+    get view() { return view; },
+    quiet: false,               // edit.js sets this while you are editing text
     outcomesView,
     filesView,
     after(viewKey) { view = viewKey; decorate(); if (document.getElementById("cx-outcomes")) fillOutcomes(); }
