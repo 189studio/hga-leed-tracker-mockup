@@ -111,6 +111,8 @@
   .btn.ol { background: var(--ol); border-color: var(--ol); }
   .info { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--teal); background: #fff; color: var(--teal); font-weight: 700; font-size: 13px; font-style: italic; font-family: Georgia, serif; flex: none; display: inline-flex; align-items: center; justify-content: center; }
   .info:hover { background: var(--teal); color: #fff; }
+  .info.toolbtn { font-style: normal; }
+  .info.toolbtn svg { width: 15px; height: 15px; display: block; }
 
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -327,12 +329,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612181317">
+<link rel="stylesheet" href="collab.css?v=202612181403">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612181317"></script>
-<script src="files.js?v=202612181317"></script>
-<script src="collab.js?v=202612181317"></script>
-<script src="edit.js?v=202612181317"></script>
+<script src="config.js?v=202612181403"></script>
+<script src="files.js?v=202612181403"></script>
+<script src="collab.js?v=202612181403"></script>
+<script src="edit.js?v=202612181403"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -687,7 +689,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     const o = opts || {};
     return `<div class="ti"><div><div class="t">${esc(t.act)}</div>
       <div class="sub"><span class="code">${esc(t.code)}</span><span>${esc(t.credit)}</span>${stageTag(t.stage)}<span>${esc(t.disc)} · ${esc(t.who)}</span><span class="${t.late ? "od" : ""}">Due ${fmt(t.due)} (${esc(t.ms)})${t.late ? " · overdue" : ""}</span>${t.reminders ? `<span>${t.reminders} reminder${t.reminders > 1 ? "s" : ""} sent${t.responded ? "" : " · <b class='od'>no response</b>"}</span>` : ""}</div></div>
-      <div class="act">${o.edit ? `<select data-status="${t.id}">${Object.keys(STATUS).filter(s => s !== "revise" || t.status === "revise").map(s => `<option value="${s}" ${t.status === s ? "selected" : ""}>${STATUS[s]}</option>`).join("")}</select>` : pill(t.status)}<button class="info" data-task="${t.id}" aria-label="How to do this task">i</button></div></div>`;
+      <div class="act">${o.edit ? `<select data-status="${t.id}">${Object.keys(STATUS).filter(s => s !== "revise" || t.status === "revise").map(s => `<option value="${s}" ${t.status === s ? "selected" : ""}>${STATUS[s]}</option>`).join("")}</select>` : pill(t.status)}<button class="info" data-task="${t.id}" aria-label="How to do this task" title="How to do this task">i</button><button class="info toolbtn" data-tools="${t.id}" aria-label="Templates, examples and guides" title="Templates, examples and guides">${WRENCH}</button></div></div>`;
   }
 
   function mine() {
@@ -762,7 +764,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <div class="hd"><b>From:</b> LEED Tracker (for the LEED admin, HGA Sustainability)<br><b>To:</b> ${esc(d.who)}${d.esc ? "<br><b>Cc:</b> LEED admin" : ""}<br><b>Subject:</b> Riverside Health Clinic: ${d.items.length} LEED item${d.items.length > 1 ? "s" : ""} past due</div>
       <div class="bd">Hi ${esc(d.who.split(" ")[0])},<br><br>These LEED items for Riverside Health Clinic were due and haven't been marked done yet:
       <ul>${d.items.map(t => `<li><b>${esc(t.act)}</b> (${esc(t.code)}, due ${fmt(t.due)} at ${esc(t.ms)})</li>`).join("")}</ul>
-      Your checklist has steps and a template for each item. Mark items done, or say what's blocking you, to stop these reminders.<br><br>
+      Your checklist has steps for each item, and the tool icon next to it has the templates, examples and guides to download. Mark items Done or In progress to stop these reminders.<br><br>
       <span class="btn green" style="display:inline-block">Open my checklist</span> <span class="muted">${esc(link)} · no login needed</span><br><br>Thanks,<br>HGA Sustainability</div></div>`;
   }
 
@@ -830,6 +832,30 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       </ul></div>`;
   }
 
+  // ---------- Templates, examples and guides (tool icon) ----------
+  const WRENCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.2-.4-.4-2.2z"/></svg>';
+  function dlLinks(t) {
+    return `<div class="links">
+          <a href="#" data-act="toast" data-msg="Downloads the HGA template (a copy anyone on the task can open, including outside consultants; to be linked)"><i>Template</i>HGA template for this deliverable</a>
+          <a href="#" data-act="toast" data-msg="Downloads an example or sample from a past HGA project (to be added)"><i>Example</i>Example or sample from a past HGA project</a>
+          <a href="#" data-act="toast" data-msg="Opens the guide for this credit"><i>Guide</i>LEED ${S.ver} reference guide: ${esc(t.credit)}</a>
+          ${t.tool ? `<a href="#" data-act="toast" data-msg="Opens the tool or calculator (link added by Sustainability)"><i>Tool</i>${esc(t.tool)}</a>` : ""}
+        </div>
+        <p class="muted" style="font-size:13px;margin-top:8px">Anyone on the task can open these, including outside consultants with no HGA login. In Phase 1 nothing is sent back here: when the work is finished, mark the task Done.</p>`;
+  }
+  function openTools(id) {
+    const t = tasks().find(x => x.id === id); if (!t) return;
+    const wrap = document.createElement("div");
+    wrap.id = "drawer";
+    wrap.innerHTML = `<div class="scrim" data-act="closedrawer"></div><div class="drawer" role="dialog" aria-modal="true" aria-label="Templates, examples and guides">
+      <div class="dh"><button class="xbtn" data-act="closedrawer" aria-label="Close">×</button><small>${esc(t.code)} · ${esc(t.credit)} · Templates, examples and guides</small><h3>${esc(t.act)}</h3></div>
+      <div class="db">${dlLinks(t)}
+        <div class="row" style="margin-top:16px"><button class="btn ghost" data-task="${t.id}">How to do it (steps)</button></div>
+      </div></div>`;
+    (document.getElementById("tool") || document.body).appendChild(wrap);
+    wrap.querySelector(".xbtn").focus();
+  }
+
   // ---------- Task drawer ----------
   function openTask(id) {
     const t = tasks().find(x => x.id === id); if (!t) return;
@@ -846,13 +872,8 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
           <dt>Status</dt><dd>${pill(t.status)}</dd></dl>
         <h4>How to do it</h4>
         <div class="flow">${steps.map((s, i) => { const dec = /\?/.test(s), end = i === steps.length - 1; return `${i ? '<div class="farrow">↓</div>' : ""}<div class="fbox ${dec ? "dec" : end ? "end" : ""}"><span class="n">${dec ? "?" : i + 1}</span>${esc(s)}</div>`; }).join("")}</div>
-        <h4>Links</h4>
-        <div class="links">
-          ${t.tool ? `<a href="#" data-act="toast" data-msg="Opens the tool (link added by Sustainability)"><i>Tool</i>${esc(t.tool)}</a>` : ""}
-          <a href="#" data-act="toast" data-msg="Opens the HGA template in SharePoint (to be linked)"><i>Template</i>HGA template for this deliverable</a>
-          <a href="#" data-act="toast" data-msg="Opens an example from a past HGA project (to be added)"><i>Example</i>Example from a past HGA project</a>
-          <a href="#" data-act="toast" data-msg="Opens the reference guide section"><i>Guide</i>LEED ${S.ver} reference guide: ${esc(t.credit)}</a>
-        </div>
+        <h4>Templates, examples and guides</h4>
+        ${dlLinks(t)}
         ${t.notes ? `<h4 style="margin-top:14px">Notes</h4><p style="font-size:14px">${esc(t.notes)}</p>` : ""}
         <h4 style="margin-top:14px">History</h4>
         <div class="hist"><div>${fmt(addDays(MS_DATE["50% SD"], -30))} · Assigned to ${esc(t.who)} at project setup</div>${t.reminders ? `<div>${fmt(addDays(t.due, -7))} · Reminder sent (Outlook)</div>` : ""}${t.status !== "todo" ? `<div>${fmt(addDays(t.due, -3))} · ${esc(t.who)} marked ${STATUS[t.status]}</div>` : ""}</div>
@@ -862,7 +883,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     wrap.querySelector(".xbtn").focus();
   }
   function genericSteps(t) {
-    return [`Open the HGA template for: ${t.act.toLowerCase()}`, `Gather what you need from the current ${t.ms} set`, "Prepare the deliverable", "Does it meet the credit requirement? If no, flag the LEED admin and revise", "Save to the project LEED folder and mark the task done"];
+    return [`Download the HGA template (tool icon) for: ${t.act.toLowerCase()}`, `Gather what you need from the current ${t.ms} set`, "Prepare the deliverable", "Does it meet the credit requirement? If no, flag the LEED admin and revise", "Mark the task Done"];
   }
 
   // ---------- Chat ----------
@@ -947,6 +968,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     if (ds.phase) { S.phase = +ds.phase; S.chat = []; render(); return; }
     if (ds.ver) { S.ver = ds.ver; S.cat = "all"; S.disc = "all"; S.ms = "all"; S.drafts = []; S.chat = []; render(); return; }
     if (ds.task) { closeDrawer(); openTask(ds.task); return; }
+    if (ds.tools) { closeDrawer(); openTools(ds.tools); return; }
     if (ds.ask) { ask(ds.ask); return; }
     if (ds.preview != null) { document.getElementById("mailprev").innerHTML = emailHtml(S.drafts[+ds.preview]); document.getElementById("mailprev").scrollIntoView({behavior:"smooth"}); return; }
     if (ds.approve != null) { const d = S.drafts.splice(+ds.approve, 1)[0]; S.sent.push(d.who); toast(`Sent to ${d.who} through Outlook (simulated)`); render(); return; }
