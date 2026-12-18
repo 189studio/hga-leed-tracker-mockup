@@ -327,12 +327,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612181310">
+<link rel="stylesheet" href="collab.css?v=202612181317">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612181310"></script>
-<script src="files.js?v=202612181310"></script>
-<script src="collab.js?v=202612181310"></script>
-<script src="edit.js?v=202612181310"></script>
+<script src="config.js?v=202612181317"></script>
+<script src="files.js?v=202612181317"></script>
+<script src="collab.js?v=202612181317"></script>
+<script src="edit.js?v=202612181317"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -555,6 +555,12 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     return `
       <h2>Overview:</h2>
       <p class="lede">The LEED Documentation Tracker keeps track of the documents a building project needs for LEED certification: who owes what, by when, and whether it's done. The project team uses it through a web dashboard, by chatting with an AI agent in Iris, or both. It sends automated reminders to people who owe documentation, and alerts you if they don't respond.</p>
+      <h3>What Phase 1 is for</h3>
+      <div class="grid g3" style="margin-bottom:22px">${[
+        ["1", "Track individual steps, not just credits", "Each credit is broken into tasks: one piece of documentation, owned by one discipline, due at one milestone, with its steps. Everyone sees exactly what they owe and when."],
+        ["2", "Automated follow-ups", "Reminder emails go out on their own, on a plan the LEED admin approves once. People mark each task Done, In progress or Not started from a link, and the LEED admin is alerted when someone stops responding."],
+        ["3", "An easy-to-read view of progress", "A dashboard for the LEED admin, with progress by milestone and discipline, plus a simple owner report to export for the client."]
+      ].map(([n, h, t]) => `<div class="card" style="border-top:4px solid var(--green-d)"><div class="row"><span class="ph ph1">Goal ${n}</span></div><h3 style="margin:8px 0 6px">${h}</h3><p style="margin:0;font-size:14px;color:var(--soft)">${t}</p></div>`).join("")}</div>
       <h3>Build in Phase 1</h3>
       <div class="gos">
         <button class="go" data-page="dashboard"><b>The dashboard</b><span>A web app: every task, who owes it, when it's due and whether it's done.</span><em>Open mockup 2 →</em></button>
