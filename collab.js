@@ -44,26 +44,34 @@
   async function loadOutcomes() {
     if (!db) return;
     const { data, error } = await db.from("outcomes").select("*").eq("page", PAGE);
-    if (!error) { data.forEach(o => outcomes[o.row_n + ":" + o.field] = o); fillOutcomes(); }
+    if (!error) { data.forEach(o => { const k = o.row_n + ":" + o.field, l = outcomes[k]; if (!(l && l.local && new Date(l.updated_at) > new Date(o.updated_at))) outcomes[k] = o; }); fillOutcomes(); }
   }
   async function postComment(section, label, author, body) {
     const { error } = await db.from("comments").insert({ page: PAGE, section, label, author, body, quote: quotes[section] || null });
     if (error) throw error;
     await loadComments();
   }
+  // Every keystroke in Top 3 outcomes is also kept in this browser, so nothing typed is lost
+  // even if the shared database is down or not set up.
+  const LOCAL = "cx-outcomes-" + PAGE;
+  const localGet = () => { try { return JSON.parse(localStorage.getItem(LOCAL)) || {}; } catch (e) { return {}; } };
+  function localSave(row, field, value) { const all = localGet(); all[row + ":" + field] = { value, updated_at: new Date().toISOString() }; localStorage.setItem(LOCAL, JSON.stringify(all)); }
+  function loadLocal() { const all = localGet(); Object.keys(all).forEach(k => { if (!outcomes[k]) outcomes[k] = { ...all[k], local: true }; }); }
+
   const saveTimers = {};
   function saveOutcome(row, field, value, statusEl) {
     clearTimeout(saveTimers[row + field]);
-    statusEl.textContent = "Saving…";
+    if (!db) { statusEl.textContent = "Saved in this browser only. Others can't see it."; statusEl.classList.add("cx-warn"); return; }
+    statusEl.textContent = "Saving…"; statusEl.classList.remove("cx-warn");
     saveTimers[row + field] = setTimeout(async () => {
       const rec = { page: PAGE, row_n: row, field, value, updated_by: getName() || null, updated_at: new Date().toISOString() };
       const { error } = await db.from("outcomes").upsert(rec, { onConflict: "page,row_n,field" });
-      if (error) { statusEl.textContent = "Not saved. Check your connection."; return; }
+      if (error) { statusEl.textContent = "Not shared yet: kept in this browser. Check your connection."; statusEl.classList.add("cx-warn"); return; }
       outcomes[row + ":" + field] = rec;
       statusEl.textContent = stamp(rec);
     }, 600);
   }
-  const stamp = o => o && o.updated_at ? `Saved ${when(o.updated_at)}${o.updated_by ? " · " + o.updated_by : ""}` : "";
+  const stamp = o => o && o.local ? "Saved in this browser only" : o && o.updated_at ? `Saved ${when(o.updated_at)}${o.updated_by ? " · " + o.updated_by : ""}` : "";
 
   function subscribe() {
     if (!db) return;
@@ -205,7 +213,7 @@
     const x = el("button", "cx-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close comments"); x.dataset.cxClose = "1";
     head.appendChild(title); head.appendChild(x); d.appendChild(head);
     const body = el("div", "cx-body"); d.appendChild(body);
-    if (!db) { body.appendChild(el("p", "cx-empty", "Comments are not connected yet. Add the Supabase URL and key to config.js.")); return; }
+    if (!db) { body.appendChild(el("div", "cx-alert", "Comments are turned off: the shared database isn't connected yet, so comments can't be posted or seen.")); return; }
     if (openKey === "*") {
       const keys = [...new Set(comments.map(c => c.section))];
       if (!keys.length) body.appendChild(el("p", "cx-empty", "No comments yet. Use the speech-bubble button next to any heading or card, or select any text and choose “Comment on this text”."));
@@ -234,6 +242,7 @@
   function outcomesView(intro) {
     return `<div class="cx-out" id="cx-outcomes">
       <h2>Top 3 outcomes</h2>
+      ${db ? "" : `<div class="cx-alert" role="alert"><b>Not shared yet.</b> The shared database isn't connected, so what you type here is saved only in this browser. Other people won't see it.</div>`}
       <p class="cx-lead">${intro}</p>
       ${[1, 2, 3].map(n => `<div class="cx-card" data-row="${n}">
         <h3>Outcome ${n}</h3>
@@ -241,7 +250,6 @@
           <textarea rows="3" data-row="${n}" data-field="${f}" maxlength="4000"></textarea>
           <small class="cx-stamp" data-stamp="${n}:${f}"></small></label>`).join("")}
       </div>`).join("")}
-      ${db ? "" : `<p class="cx-note">Not connected yet. Text typed here won't be saved until the Supabase keys are added to config.js.</p>`}
     </div>`;
   }
   function fillOutcomes() {
@@ -265,7 +273,8 @@
     if (t.dataset.cxKey) { e.preventDefault(); return open(t.dataset.cxKey); }
   }, true);
   document.addEventListener("input", e => {
-    const t = e.target; if (!t.matches("#cx-outcomes textarea") || !db) return;
+    const t = e.target; if (!t.matches("#cx-outcomes textarea")) return;
+    localSave(+t.dataset.row, t.dataset.field, t.value);
     saveOutcome(+t.dataset.row, t.dataset.field, t.value, document.querySelector(`[data-stamp="${t.dataset.row}:${t.dataset.field}"]`));
   });
   document.addEventListener("mouseup", e => { if (!(e.target.closest && e.target.closest(".cx-selbtn, #cx-drawer"))) setTimeout(showSelBtn, 0); });
@@ -279,6 +288,6 @@
     after(viewKey) { view = viewKey; decorate(); if (document.getElementById("cx-outcomes")) fillOutcomes(); }
   };
 
-  function start() { buildShell(); loadComments(); loadOutcomes(); subscribe(); decorate(); }
+  function start() { loadLocal(); buildShell(); loadComments(); loadOutcomes(); subscribe(); decorate(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

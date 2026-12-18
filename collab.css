@@ -55,3 +55,7 @@ body.presenting .cx-btn, body.presenting .cx-all { display: none; }
 .cx-docx { background: #185ABD; } .cx-xlsx { background: #1D6F42; } .cx-pdf { background: var(--red); } .cx-html { background: var(--green-d); }
 .cx-fname { display: grid; font-weight: 600; color: var(--deep); }
 .cx-fname small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+
+.cx-alert{background:#fff4e5;border:1px solid #f0b46a;color:#7a4300;border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.45}
+.cx-alert b{display:block;margin-bottom:2px}
+.cx-stamp.cx-warn{color:#a35a00}

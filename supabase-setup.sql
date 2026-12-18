@@ -23,6 +23,11 @@ create table if not exists public.outcomes (
   primary key (page, row_n, field)
 );
 
+-- Let the public page (the "anon" role) reach the tables. The policies below decide what it may do.
+grant usage on schema public to anon;
+grant select, insert on public.comments to anon;
+grant select, insert, update on public.outcomes to anon;
+
 alter table public.comments enable row level security;
 alter table public.outcomes enable row level security;
 
