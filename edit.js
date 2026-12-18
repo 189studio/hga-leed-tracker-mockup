@@ -5,6 +5,7 @@
 (function () {
   const C = window.Collab;
   if (!C || !C.db) return;
+  if (window.CX_CONFIG && window.CX_CONFIG.edit === false) return;  // editing switched off for this site (config.js)
   const db = C.db, PAGE = C.page;
   // OPEN = anyone with the link sees "Edit text" and can edit, no sign-in (the database allows it too; see supabase-setup.sql).
   // Set to false, and drop the "open mode" policies, to go back to editors-only.
