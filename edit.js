@@ -250,7 +250,8 @@
 
   // ---------- start ----------
   try { edits = JSON.parse(localStorage.getItem(CACHE)) || {}; } catch (e) { edits = {}; }
-  db.auth.onAuthStateChange((ev, s) => { session = s; setTimeout(checkEditor, 0); });
+  const domReady = new Promise(r => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r) : r());
+  db.auth.onAuthStateChange((ev, s) => { session = s; domReady.then(() => setTimeout(checkEditor, 0)); });
   db.channel("cx-edits-" + PAGE)
     .on("postgres_changes", { event: "*", schema: "public", table: "text_edits" }, p => {
       if (p.eventType === "DELETE") { if (p.old && p.old.key && edits[p.old.key] && (!p.old.page || p.old.page === PAGE)) removeLocal(p.old.key); return; }
