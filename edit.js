@@ -6,7 +6,7 @@
   const C = window.Collab;
   if (!C || !C.db) return;
   const db = C.db, PAGE = C.page;
-  // OPEN = anyone with an ?edit link can edit, no sign-in (the database allows it too; see supabase-setup.sql).
+  // OPEN = anyone with the link sees "Edit text" and can edit, no sign-in (the database allows it too; see supabase-setup.sql).
   // Set to false, and drop the "open mode" policies, to go back to editors-only.
   const OPEN = true;
 
@@ -174,7 +174,7 @@
   }
   function renderPill() {
     let p = document.querySelector(".cx-epill");
-    const show = wanted || session;
+    const show = OPEN || wanted || session;
     if (!show) { if (p) p.remove(); return; }
     if (!p) { p = el("button", "cx-epill"); p.type = "button"; document.body.appendChild(p);
       p.addEventListener("click", () => {
