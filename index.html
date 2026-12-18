@@ -327,12 +327,12 @@
   body.presenting .frame { border: 0; border-radius: 0; box-shadow: none; }
   body.presenting .frame .app { height: 100vh; }
 </style>
-<link rel="stylesheet" href="collab.css?v=202612181125">
+<link rel="stylesheet" href="collab.css?v=202612181310">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=202612181125"></script>
-<script src="files.js?v=202612181125"></script>
-<script src="collab.js?v=202612181125"></script>
-<script src="edit.js?v=202612181125"></script>
+<script src="config.js?v=202612181310"></script>
+<script src="files.js?v=202612181310"></script>
+<script src="collab.js?v=202612181310"></script>
+<script src="edit.js?v=202612181310"></script>
 </head>
 <body>
 <div id="site"></div>
@@ -519,7 +519,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
   function how() {
     const roles = [
       ["LEED admin (HGA Sustainability)", "Sets up the project and updates milestone dates; approves the reminder plan once; steps in when someone stops responding."],
-      ["HGA team member", "Does tasks; marks each one Done, In progress or Not started from the emailed link or the dashboard."],
+      ["HGA project team member", "Does tasks; marks each one Done, In progress or Not started from the emailed link or the dashboard."],
       ["Consultant or contractor", "Same, from an emailed link. No login."],
       ["Owner (the client)", "Same, from an emailed link. No login."],
     ];
@@ -532,7 +532,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       "The LEED admin sets up the project in the dashboard, or by dropping the scorecard and team list into the Iris chat: LEED version, scorecard, team list.",
       "The tracker builds and assigns tasks with due dates. The LEED admin confirms them and approves the reminder plan once. If an admin updates a phase deadline, the due dates are automatically updated.",
       "Each person gets a checklist link and reminder emails until they respond. The LEED admin is alerted after 2 misses.",
-      "Anyone at HGA can ask the tracker agent in Iris who's behind or what's due at the next milestone, and have it draft extra nudges for the LEED admin to approve.",
+      "Anyone on the project team can ask the tracker agent in Iris who's behind or what's due at the next milestone, and have it draft extra nudges for the LEED admin to approve.",
       "The person marks each task Done, In progress or Not started.",
       "The dashboard and progress is automatically updated based on responses.",
       "Every Monday the LEED admin gets an email summary."
@@ -554,7 +554,7 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
     const sum = "cursor:pointer;font-size:17px;font-weight:600;color:var(--deep);margin-top:22px";
     return `
       <h2>Overview:</h2>
-      <p class="lede">The LEED Documentation Tracker keeps track of the documents a building project needs for LEED certification: who owes what, by when, and whether it's done. People use it through a web dashboard, by chatting with an AI agent in Iris, or both. It sends automated reminders to people who owe documentation, and alerts you if they don't respond.</p>
+      <p class="lede">The LEED Documentation Tracker keeps track of the documents a building project needs for LEED certification: who owes what, by when, and whether it's done. The project team uses it through a web dashboard, by chatting with an AI agent in Iris, or both. It sends automated reminders to people who owe documentation, and alerts you if they don't respond.</p>
       <h3>Build in Phase 1</h3>
       <div class="gos">
         <button class="go" data-page="dashboard"><b>The dashboard</b><span>A web app: every task, who owes it, when it's due and whether it's done.</span><em>Open mockup 2 →</em></button>
@@ -815,9 +815,10 @@ window.TRACKER_DATA = {"v4": [{"id": "V4A-001", "cat": "Project setup", "code": 
       <h3 style="margin-top:22px">Rules the tool follows</h3>
       <div class="card"><ul style="margin:0;padding-left:20px">
         <li>Each project gets its own copy of the tracker agent, with its own task list, team, reminders and history. Projects never share one.</li>
+        <li>Only the project team uses it: the project's dashboard and tracker agent are not open to everyone at HGA.</li>
         <li>Every task has a credit, a discipline, a milestone and steps.</li>
         <li>The dashboard and Iris use the same project record. Every action works from either one, or both.</li>
-        <li>The LEED tracker and the Project Kick-off are separate tools and are not connected.</li>
+        <li>The LEED tracker and the Holistic Design Guide Agent's Kick-off are separate tools and are not connected.</li>
         <li>A person approves anything the agent writes from scratch, and approves owner or date changes.</li>
         <li>Every send and change is logged with who did it.</li>
       </ul></div>`;
